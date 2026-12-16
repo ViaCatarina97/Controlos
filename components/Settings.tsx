@@ -328,7 +328,7 @@ export const Settings: React.FC<SettingsProps> = ({
                         onClick={() => toggleArea(area)}
                         className={`flex items-center gap-2.5 p-3 rounded-xl border transition-all text-xs font-extrabold ${
                           isActive
-                            ? 'bg-[#DA291C] border-[#DA291C] text-white shadow-xs'
+                            ? 'bg-[#134E2E] border-[#134E2E] text-white shadow-xs'
                             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500'
                         }`}
                       >
@@ -386,7 +386,7 @@ export const Settings: React.FC<SettingsProps> = ({
                   Áreas e Postos do Posicionamento
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Edite o nome de cada área diretamente no cabeçalho vermelho ou ajuste siglas, linhas e etapas de qualquer posto.
+                  Edite o nome de cada área diretamente no cabeçalho verde ou ajuste siglas, linhas e etapas de qualquer posto.
                 </p>
               </div>
 
@@ -399,7 +399,7 @@ export const Settings: React.FC<SettingsProps> = ({
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-extrabold text-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 transition-colors"
                 >
-                  <Sliders size={15} className="text-[#DA291C]" />
+                  <Sliders size={15} className="text-[#134E2E]" />
                   Editor de Linhas & Etapas
                 </button>
 
@@ -417,7 +417,7 @@ export const Settings: React.FC<SettingsProps> = ({
                   disabled={!hasStationChanges}
                   className={`px-4 py-2.5 rounded-xl font-extrabold transition-all flex items-center gap-1.5 text-xs ${
                     hasStationChanges
-                      ? 'bg-[#DA291C] hover:bg-red-700 text-white shadow-sm'
+                      ? 'bg-[#134E2E] hover:bg-[#0B331E] text-white shadow-sm'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700 cursor-not-allowed'
                   }`}
                 >
@@ -432,8 +432,8 @@ export const Settings: React.FC<SettingsProps> = ({
                   key={group.zoneId}
                   className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs flex flex-col"
                 >
-                  {/* Editable Red Zone Header */}
-                  <div className="px-3.5 py-2.5 bg-[#DA291C] text-white flex items-center justify-between gap-2">
+                  {/* Editable Green Zone Header */}
+                  <div className="px-3.5 py-2.5 bg-[#134E2E] text-white flex items-center justify-between gap-2">
                     <input
                       type="text"
                       aria-label={`Nome da área ${group.defaultHint}`}

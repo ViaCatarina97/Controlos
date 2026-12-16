@@ -12,7 +12,8 @@
         "password": { "type": "string", "description": "Login password" },
         "activeShifts": { "type": "array", "description": "Active operational shifts" },
         "businessAreas": { "type": "array", "description": "Active business areas" },
-        "customStations": { "type": "array", "description": "List of station structures" }
+        "customStations": { "type": "array", "description": "List of station structures" },
+        "moduleOrder": { "type": "array", "description": "Custom ordering of module cards on the main hub" }
       },
       "required": ["restaurantId", "restaurantName", "restaurantType", "username", "password"]
     },
@@ -363,6 +364,18 @@
         "createdAt": { "type": "string" }
       },
       "required": ["id", "data", "area", "tarefa", "completed", "createdAt"]
+    },
+    "PortalLinksConfig": {
+      "title": "Portal Links Configuration",
+      "description": "Organized McDonald's, Grupo Imperial and external portal links grouped by themes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "areas": { "type": "array" },
+        "links": { "type": "array" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "areas", "links"]
     }
   },
   "firestore": {
@@ -433,6 +446,10 @@
     "/restaurants/{restaurantId}/agenda_events/{eventId}": {
       "schema": "AgendaEvent",
       "description": "Sub-collection of digital agenda calendar events and reminders"
+    },
+    "/restaurants/{restaurantId}/portal_links/{docId}": {
+      "schema": "PortalLinksConfig",
+      "description": "Sub-collection of categorized external and McDonald's portal links"
     }
   }
 }

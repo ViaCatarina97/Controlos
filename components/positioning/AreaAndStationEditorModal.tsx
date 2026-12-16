@@ -197,10 +197,10 @@ export const AreaAndStationEditorModal: React.FC<AreaAndStationEditorModalProps>
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 backdrop-blur-xs no-print">
       <div className="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
         {/* Top Modal Header */}
-        <div className="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div className="px-5 py-4 bg-[#0B331E] border-b-2 border-[#FFC72C] text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#DA291C] flex items-center justify-center shrink-0">
-              <Sliders className="w-4 h-4 text-white" />
+            <div className="w-9 h-9 rounded-xl bg-[#134E2E] border border-[#FFC72C]/40 flex items-center justify-center shrink-0">
+              <Sliders className="w-4 h-4 text-[#FFC72C]" />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-base font-extrabold tracking-tight truncate">
@@ -232,7 +232,7 @@ export const AreaAndStationEditorModal: React.FC<AreaAndStationEditorModalProps>
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
             >
-              <Layers className="w-3.5 h-3.5 text-[#DA291C]" />
+              <Layers className="w-3.5 h-3.5 text-[#134E2E]" />
               Nomes das Áreas & Etapas
             </button>
             <button
@@ -244,7 +244,7 @@ export const AreaAndStationEditorModal: React.FC<AreaAndStationEditorModalProps>
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
             >
-              <Check className="w-3.5 h-3.5 text-[#DA291C]" />
+              <Check className="w-3.5 h-3.5 text-[#134E2E]" />
               Postos de Trabalho ({stationsDraft.filter(s => s.isActive).length} ativos)
             </button>
           </div>
@@ -261,7 +261,7 @@ export const AreaAndStationEditorModal: React.FC<AreaAndStationEditorModalProps>
             <button
               type="button"
               onClick={handleAddStation}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#DA291C] hover:bg-red-700 text-white shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-[#134E2E] hover:bg-[#0B331E] text-white shadow-2xs transition-colors"
             >
               <Plus className="w-3.5 h-3.5" /> Novo Posto
             </button>
@@ -285,7 +285,7 @@ export const AreaAndStationEditorModal: React.FC<AreaAndStationEditorModalProps>
                         key={field.zoneId}
                         className={`rounded-xl p-3 border transition-all ${
                           isHighlighted
-                            ? 'border-[#DA291C] ring-2 ring-[#DA291C]/20 bg-red-50/30 dark:bg-red-950/10'
+                            ? 'border-[#134E2E] ring-2 ring-[#134E2E]/20 bg-[#F3F8F5] dark:bg-emerald-950/10'
                             : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40'
                         }`}
                       >
@@ -299,7 +299,7 @@ export const AreaAndStationEditorModal: React.FC<AreaAndStationEditorModalProps>
                               setZoneFilter(field.zoneId);
                               setActiveTab('stations');
                             }}
-                            className="text-[10px] font-bold text-[#DA291C] hover:underline"
+                            className="text-[10px] font-bold text-[#134E2E] hover:underline"
                           >
                             Ver postos →
                           </button>
@@ -415,7 +415,7 @@ export const AreaAndStationEditorModal: React.FC<AreaAndStationEditorModalProps>
                         onClick={() => setZoneFilter(z.id)}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
                           zoneFilter === z.id
-                            ? 'bg-[#DA291C] text-white'
+                            ? 'bg-[#134E2E] text-white'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
                         }`}
                       >
@@ -447,7 +447,7 @@ export const AreaAndStationEditorModal: React.FC<AreaAndStationEditorModalProps>
                     <button
                       type="button"
                       onClick={handleAddStation}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#DA291C] text-white"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#134E2E] hover:bg-[#0B331E] text-white"
                     >
                       <Plus className="w-3.5 h-3.5" /> Criar Primeiro Posto Aqui
                     </button>
@@ -471,7 +471,7 @@ export const AreaAndStationEditorModal: React.FC<AreaAndStationEditorModalProps>
                           !st.isActive
                             ? 'opacity-55 bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800'
                             : isHighlighted
-                            ? 'border-[#DA291C] ring-2 ring-[#DA291C]/20 bg-red-50/30'
+                            ? 'border-[#134E2E] ring-2 ring-[#134E2E]/20 bg-[#F3F8F5]'
                             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
                         }`}
                       >

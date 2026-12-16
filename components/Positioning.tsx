@@ -515,7 +515,7 @@ export const Positioning: React.FC<PositioningProps> = ({
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-[#DA291C] hover:bg-red-700 text-white shadow-2xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-[#134E2E] hover:bg-[#0B331E] text-white shadow-2xs transition-colors"
           >
             <Printer className="w-3.5 h-3.5" />
             Imprimir A4
@@ -527,9 +527,9 @@ export const Positioning: React.FC<PositioningProps> = ({
           2. INTERACTIVE SCREEN POSITIONING SHEET (Matches A4 Layout 1:1)
          ===================================================================== */}
       <div className="no-print bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3.5">
-        {/* Top Row: Red Title Block + Bordered Date Card + Yellow Shift Pill */}
+        {/* Top Row: Green Title Block + Bordered Date Card + Yellow Shift Pill */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
-          <div className="lg:col-span-7 bg-[#DA291C] text-white rounded-xl px-4 py-2.5 flex flex-col justify-center">
+          <div className="lg:col-span-7 bg-[#134E2E] text-white rounded-xl px-4 py-2.5 flex flex-col justify-center">
             <span className="text-[10px] font-bold uppercase tracking-widest text-white/85 leading-none mb-1">
               POSICIONAMENTO
             </span>
@@ -672,7 +672,7 @@ export const Positioning: React.FC<PositioningProps> = ({
 
         {/* Third Row: Shift & Production Objectives with Colored Left Accent Bars */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          <div className="rounded-xl border border-slate-300 dark:border-slate-800 border-l-4 border-l-[#DA291C] bg-white dark:bg-slate-900 px-3.5 py-2">
+          <div className="rounded-xl border border-slate-300 dark:border-slate-800 border-l-4 border-l-[#134E2E] bg-white dark:bg-slate-900 px-3.5 py-2">
             <label className="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-0.5">
               OBJETIVO DE TURNO
             </label>
@@ -742,9 +742,9 @@ export const Positioning: React.FC<PositioningProps> = ({
          ===================================================================== */}
       <div className="hidden print:block print-container print-portrait bg-white text-slate-950 font-sans">
         <div className="space-y-2">
-          {/* Print Row 1: Red Title + Bordered Date + Yellow Shift */}
+          {/* Print Row 1: Green Title + Bordered Date + Yellow Shift */}
           <div className="grid grid-cols-12 gap-2 items-stretch">
-            <div className="col-span-7 bg-[#DA291C] text-white rounded-lg px-3.5 py-2 flex flex-col justify-center">
+            <div className="col-span-7 bg-[#134E2E] text-white rounded-lg px-3.5 py-2 flex flex-col justify-center">
               <span className="text-[8.5px] font-bold uppercase tracking-widest text-white/90 leading-none mb-0.5">
                 POSICIONAMENTO
               </span>
@@ -840,7 +840,7 @@ export const Positioning: React.FC<PositioningProps> = ({
 
           {/* Print Row 3: 2 Objective Strips */}
           <div className="grid grid-cols-2 gap-1.5">
-            <div className="rounded-lg border border-slate-300 border-l-4 border-l-[#DA291C] bg-white px-2.5 py-1">
+            <div className="rounded-lg border border-slate-300 border-l-4 border-l-[#134E2E] bg-white px-2.5 py-1">
               <div
                 style={{ letterSpacing: '0.03em', wordSpacing: '0.16em' }}
                 className="text-[7px] font-extrabold uppercase text-slate-400 leading-none mb-0.5"

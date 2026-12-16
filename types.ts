@@ -95,6 +95,7 @@ export interface AppSettings {
   floorPlanLabels?: FloorPlanLabels;
   fundoGavetaCount?: number;
   fundoGavetaValue?: number;
+  moduleOrder?: string[];
 }
 
 export interface StaffingTableEntry {
@@ -704,3 +705,25 @@ export interface ObjectiveCorrectiveAction {
   createdAt: string;
   completedAt?: string;
 }
+
+export interface PortalArea {
+  id: string;
+  name: string;
+}
+
+export interface PortalLinkItem {
+  id: string;
+  name: string;
+  url: string;
+  areaId: string;
+  imageUrl?: string;
+  updatedAt?: string;
+}
+
+export interface PortalLinksConfig {
+  id: string;
+  areas: PortalArea[];
+  links: PortalLinkItem[];
+  updatedAt: string;
+}
+

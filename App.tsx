@@ -15,6 +15,7 @@ import { TodayReminderModal } from './components/TodayReminderModal';
 import { CleaningPlanModule } from './components/cleaning/CleaningPlanModule';
 import SafetyControl, { SAFETY_TABS } from './components/SafetyControl';
 import ObjectivesControl from './components/ObjectivesControl';
+import { ExternalLinksControl } from './components/ExternalLinksControl';
 import {
   AppSettings,
   Employee,
@@ -92,6 +93,7 @@ import {
   PanelLeftOpen,
   Target,
   ShieldCheck,
+  Globe,
 } from 'lucide-react';
 
 type ModuleType =
@@ -102,7 +104,8 @@ type ModuleType =
   | 'agenda'
   | 'cleaning_plan'
   | 'safety'
-  | 'objectives';
+  | 'objectives'
+  | 'external_links';
 
 const ADMIN_PASSWORD = 'Imperial96';
 
@@ -138,6 +141,10 @@ const MODULE_META: Record<ModuleType, { title: string; subtitle: string }> = {
   safety: {
     title: 'Prevenção e Segurança',
     subtitle: 'HST, equipamentos de segurança, políticas da unidade e formação',
+  },
+  external_links: {
+    title: 'Links McD e Externos',
+    subtitle: "Portais organizados por temas para Grupo Imperial, McDonald's Portugal e acessos externos",
   },
 };
 
@@ -603,6 +610,7 @@ const App: React.FC = () => {
     else if (module === 'cleaning_plan') setActiveTab('cleaning_plan');
     else if (module === 'objectives') setActiveTab('objectives_overview');
     else if (module === 'safety') setActiveTab('safety_overview');
+    else if (module === 'external_links') setActiveTab('external_links');
   };
 
   const handleSaveAgendaEvent = async (event: AgendaEvent) => {
@@ -990,6 +998,9 @@ const App: React.FC = () => {
         <ModuleSelector
           restaurant={activeRestaurant}
           onSelectModule={handleModuleSelect}
+          onSaveModuleOrder={order => {
+            void handleSaveRestaurantSettings({ ...activeRestaurant, moduleOrder: order });
+          }}
           onLogout={handleLogout}
           onSettingsClick={() => setIsGlobalSettingsOpen(true)}
           todayEventsCount={todayEvents.length}
@@ -1060,6 +1071,8 @@ const App: React.FC = () => {
         }))
       : activeModule === 'agenda'
       ? [{ id: 'agenda_calendar', label: 'Calendário Operacional', short: 'Agenda', icon: CalendarDays }]
+      : activeModule === 'external_links'
+      ? [{ id: 'external_links', label: 'Portais & Links', short: 'Links', icon: Globe }]
       : [{ id: 'cleaning_plan', label: 'Plano & Desempenho', short: 'Limpeza', icon: Sparkles }];
 
   const renderProtectedTab = (content: React.ReactNode) => {
@@ -1493,6 +1506,10 @@ const App: React.FC = () => {
               activeSubTab={activeTab}
               onTabChange={setActiveTab}
             />
+          )}
+
+          {activeModule === 'external_links' && (
+            <ExternalLinksControl restaurantId={activeRestaurant.restaurantId} />
           )}
         </div>
       </main>

@@ -103,10 +103,10 @@ export const StationAssignmentModal: React.FC<StationAssignmentModalProps> = ({
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-4 py-3 bg-[#DA291C] text-white flex items-center justify-between gap-2">
+        <div className="px-4 py-3 bg-[#134E2E] border-b-2 border-[#FFC72C] text-white flex items-center justify-between gap-2">
           <div className="min-w-0 flex items-center gap-2">
             {priorityRank !== undefined && (
-              <span className="shrink-0 bg-white text-[#DA291C] font-black text-xs px-2 py-0.5 rounded tabular-nums">
+              <span className="shrink-0 bg-white text-[#134E2E] font-black text-xs px-2 py-0.5 rounded tabular-nums">
                 {priorityRank}
               </span>
             )}
@@ -156,7 +156,7 @@ export const StationAssignmentModal: React.FC<StationAssignmentModalProps> = ({
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
-              <Users className="w-3.5 h-3.5 text-[#DA291C]" />
+              <Users className="w-3.5 h-3.5 text-[#134E2E]" />
               Titular do Posto
             </button>
             <button
@@ -220,7 +220,7 @@ export const StationAssignmentModal: React.FC<StationAssignmentModalProps> = ({
                   onClick={() => handlePick(emp.id)}
                   className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition-all ${
                     isSelected
-                      ? 'bg-[#DA291C] text-white font-black'
+                      ? 'bg-[#134E2E] text-white font-black'
                       : busyWhere
                       ? 'bg-slate-50/90 dark:bg-slate-800/50 hover:bg-amber-50/70 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-800'
                       : 'bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-950 dark:text-white border border-slate-200/80 dark:border-slate-800'

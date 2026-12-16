@@ -135,7 +135,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
 
     return (
       <div
-        className={`bg-[#DA291C] text-white flex items-center justify-between gap-2 select-none ${
+        className={`bg-[#134E2E] text-white flex items-center justify-between gap-2 select-none ${
           printMode ? 'px-2.5 py-1' : 'px-3 py-1.5'
         }`}
       >
@@ -197,21 +197,21 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
         key={station.id}
         className={`rounded-md overflow-hidden bg-white dark:bg-slate-900 print:bg-white transition-all ${
           isFilled
-            ? 'border-[1.5px] border-[#DA291C] shadow-2xs'
+            ? 'border-[1.5px] border-[#134E2E] shadow-2xs'
             : 'border border-slate-300 dark:border-slate-700 print:border-slate-300'
         }`}
       >
         {/* Station Card Header */}
         <div
           className={`relative flex items-center justify-center gap-1.5 ${
-            isFilled ? 'bg-[#DA291C] text-white' : 'bg-[#6B7280] text-white'
+            isFilled ? 'bg-[#134E2E] text-white' : 'bg-[#6B7280] text-white'
           } ${printMode ? 'px-1.5 py-0.5' : 'px-2 py-1'}`}
         >
           <div className="min-w-0 flex items-center justify-center gap-1.5 flex-1 text-center">
             {priorityRank !== undefined && (
               <span
                 className={`absolute left-1.5 top-1/2 -translate-y-1/2 shrink-0 rounded font-black tabular-nums text-center bg-white ${
-                  isFilled ? 'text-[#DA291C]' : 'text-slate-800'
+                  isFilled ? 'text-[#134E2E]' : 'text-slate-800'
                 } ${
                   printMode
                     ? 'text-[8.5px] leading-none px-1 py-0.5 min-w-[16px]'
@@ -290,7 +290,7 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                 onClick={() => onSlotClick?.({ station, slotIndex: slotIdx })}
                 className={`w-full flex flex-col items-center justify-center text-center rounded transition-colors cursor-pointer ${
                   emp
-                    ? 'min-h-[30px] px-1.5 py-1 bg-white dark:bg-slate-900 hover:bg-red-50/60 dark:hover:bg-slate-800'
+                    ? 'min-h-[30px] px-1.5 py-1 bg-white dark:bg-slate-900 hover:bg-[#F3F8F5] dark:hover:bg-slate-800'
                     : 'min-h-[30px] px-1.5 py-1 border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-800/40 hover:border-slate-500 hover:bg-slate-100/70'
                 }`}
               >
@@ -424,8 +424,8 @@ export const FloorPlan: React.FC<FloorPlanProps> = ({
                   printMode ? 'grid-cols-[20px_1fr_1fr]' : 'grid-cols-[26px_1fr_1fr]'
                 }`}
               >
-                {/* Left Vertical Red Stage Rail */}
-                <div className="bg-[#DA291C] text-white flex items-center justify-center py-1 select-none">
+                {/* Left Vertical Green Stage Rail */}
+                <div className="bg-[#134E2E] text-white flex items-center justify-center py-1 select-none">
                   <span
                     style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                     className={`font-black uppercase tracking-wider whitespace-nowrap leading-none ${

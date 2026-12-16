@@ -3075,7 +3075,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
             <div className="space-y-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#DA291C]">Operação financeira</p>
+                  <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#134E2E]">Operação financeira</p>
                   <h2 className="text-2xl font-black tracking-tight text-slate-900">Contagens de Cofre</h2>
                   <p className="mt-1 text-xs text-slate-500">Acompanhe os turnos, valide diferenças e retome contagens em curso.</p>
                 </div>
@@ -3105,7 +3105,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                   <div><p className="text-[11px] font-bold text-slate-500">Turnos por validar</p><p className="mt-1 text-2xl font-black tracking-tight text-slate-900">{pendingVaultTurns}</p><p className="text-[10px] text-slate-400">Por iniciar ou em curso</p></div><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-lg text-blue-700">▤</span>
                 </div>
                 <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <div><p className="text-[11px] font-bold text-slate-500">Diferenças por rever</p><p className="mt-1 text-2xl font-black tracking-tight text-slate-900">{unresolvedVaultCounts.length}</p><p className="text-[10px] text-slate-400">Total absoluto: {formatEuro(unresolvedVaultDifference)}</p></div><span className="grid h-10 w-10 place-items-center rounded-xl bg-red-50 text-lg font-black text-[#DA291C]">!</span>
+                  <div><p className="text-[11px] font-bold text-slate-500">Diferenças por rever</p><p className="mt-1 text-2xl font-black tracking-tight text-slate-900">{unresolvedVaultCounts.length}</p><p className="text-[10px] text-slate-400">Total absoluto: {formatEuro(unresolvedVaultDifference)}</p></div><span className="grid h-10 w-10 place-items-center rounded-xl bg-rose-50 text-lg font-black text-rose-600">!</span>
                 </div>
               </div>
 
@@ -3333,7 +3333,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                 return (
                   <div className="space-y-5 animate-fade-in">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                      <div><p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#DA291C]">Conferência e entrega bancária</p><h4 className="text-2xl font-black tracking-tight text-slate-900">Folhas de Depósito</h4><p className="mt-1 text-xs text-slate-500">Controlo dos depósitos de abertura e fecho, diferenças e validação diária.</p></div>
+                      <div><p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#134E2E]">Conferência e entrega bancária</p><h4 className="text-2xl font-black tracking-tight text-slate-900">Folhas de Depósito</h4><p className="mt-1 text-xs text-slate-500">Controlo dos depósitos de abertura e fecho, diferenças e validação diária.</p></div>
                       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
                         <input type="date" value={customDateInput} onChange={e => setCustomDateInput(e.target.value)} className="h-9 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-700 outline-none"/>
                         <select value={newDepositTurn} onChange={e => setNewDepositTurn(e.target.value as typeof newDepositTurn)} className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700"><option value="Abertura">Abertura</option><option value="Fecho">Fecho</option></select>
@@ -3345,7 +3345,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                       <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div><p className="text-[10px] font-bold text-slate-500">Folhas por validar</p><p className="mt-1 text-2xl font-black text-slate-900">{pendingSheets}</p><p className="text-[9px] text-slate-400">Abertura ou fecho pendentes</p></div><span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-700">◷</span></div>
                       <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div><p className="text-[10px] font-bold text-slate-500">Depósitos esta semana</p><p className="mt-1 text-2xl font-black text-slate-900">{weeklyDeposits.length}</p><p className="text-[9px] text-slate-400">Folhas registadas</p></div><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700">▤</span></div>
                       <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div><p className="text-[10px] font-bold text-slate-500">Total depositado</p><p className="mt-1 text-xl font-black tabular-nums text-slate-900">{formatEuro(weeklyTotal)}</p><p className="text-[9px] text-slate-400">Desde {formatDateToDMY(weekStartStr)}</p></div><span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 font-black text-emerald-700">€</span></div>
-                      <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div><p className="text-[10px] font-bold text-slate-500">Diferenças por rever</p><p className="mt-1 text-2xl font-black text-slate-900">{discrepancyRecords.length}</p><p className="text-[9px] text-slate-400">Total absoluto: {formatEuro(discrepancyTotal)}</p></div><span className="grid h-9 w-9 place-items-center rounded-xl bg-red-50 font-black text-[#DA291C]">!</span></div>
+                      <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div><p className="text-[10px] font-bold text-slate-500">Diferenças por rever</p><p className="mt-1 text-2xl font-black text-slate-900">{discrepancyRecords.length}</p><p className="text-[9px] text-slate-400">Total absoluto: {formatEuro(discrepancyTotal)}</p></div><span className="grid h-9 w-9 place-items-center rounded-xl bg-rose-50 font-black text-rose-600">!</span></div>
                     </div>
 
                     <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">

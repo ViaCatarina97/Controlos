@@ -10,7 +10,8 @@ import {
   DailySchedule, DeliveryRecord, CreditNoteRecord, MonthlyOperationalData,
   CofreCount, DepositRecord, CaixaSurpresaRecord, ProsegurDepositRecord, ProsegurWeeklyDeposit, ProsegurCoinMovement,
   ManagerTask, ManagerTaskChecklist, AgendaEvent, CleaningPlanWeek, CleaningTemplateConfig,
-  ExtraordinaryCleaningTask, ObjectiveMonth, ObjectiveCriteriaSettings, ObjectiveThemesSettings
+  ExtraordinaryCleaningTask, ObjectiveMonth, ObjectiveCriteriaSettings, ObjectiveThemesSettings,
+  PortalLinksConfig
 } from '../types';
 import { MOCK_EMPLOYEES, DEFAULT_STAFFING_TABLE, MOCK_HISTORY } from '../constants';
 
@@ -2089,6 +2090,43 @@ export async function saveObjectiveCriteria(restaurantId: string, settings: Obje
       localStorage.setItem(`app_objective_criteria_${restaurantId}`, JSON.stringify(settings));
     },
     () => { localStorage.setItem(`app_objective_criteria_${restaurantId}`, JSON.stringify(settings)); },
+    OperationType.WRITE,
+    path
+  );
+}
+
+// --- PORTAL & EXTERNAL LINKS ---
+export async function getPortalLinksConfig(restaurantId: string): Promise<PortalLinksConfig | null> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/portal_links/config`;
+  return runFirestoreOp<PortalLinksConfig | null>(
+    async () => {
+      const snap = await getDoc(doc(db, 'restaurants', restaurantId, 'portal_links', 'config'));
+      const data = snap.exists() ? (snap.data() as PortalLinksConfig) : null;
+      if (data) localStorage.setItem(`app_portal_links_${restaurantId}`, JSON.stringify(data));
+      return data;
+    },
+    () => {
+      const saved = localStorage.getItem(`app_portal_links_${restaurantId}`);
+      return saved ? (JSON.parse(saved) as PortalLinksConfig) : null;
+    },
+    OperationType.GET,
+    path
+  );
+}
+
+export async function savePortalLinksConfig(restaurantId: string, config: PortalLinksConfig): Promise<void> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/portal_links/config`;
+  const cleanConfig = sanitizeForFirestore({ ...config, id: 'config' });
+  return runFirestoreWrite(
+    async () => {
+      await setDoc(doc(db, 'restaurants', restaurantId, 'portal_links', 'config'), cleanConfig);
+      localStorage.setItem(`app_portal_links_${restaurantId}`, JSON.stringify(cleanConfig));
+    },
+    () => {
+      localStorage.setItem(`app_portal_links_${restaurantId}`, JSON.stringify(cleanConfig));
+    },
     OperationType.WRITE,
     path
   );
