@@ -281,21 +281,21 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
   const canSave = photos.length >= 1;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/80 backdrop-blur-xs overflow-y-auto animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0B331E]/80 backdrop-blur-xs overflow-y-auto animate-fadeIn">
       <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-200 overflow-hidden my-auto flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div className="p-4 sm:p-5 bg-[#134E2E] border-b-4 border-[#FFC72C] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center text-white shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-[#FFC72C] flex items-center justify-center text-[#0B331E] shadow-xs">
               <Camera size={22} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#0B331E] text-[#FFC72C] border border-[#FFC72C]/30">
                   Evidência Obrigatória
                 </span>
                 {effectiveDayLabel && (
-                  <span className="text-xs text-slate-400 font-medium">
+                  <span className="text-xs text-white/75 font-medium">
                     {effectiveDayLabel} {effectiveShiftLabel ? `• ${effectiveShiftLabel}` : ''}
                   </span>
                 )}
@@ -310,7 +310,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
               stopCameraStream();
               onClose();
             }}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
+            className="p-1.5 text-white/75 hover:text-white rounded-lg hover:bg-[#0B331E] transition-colors"
           >
             <X size={20} />
           </button>
@@ -319,13 +319,13 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
         {/* Content Body */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
           {/* Task Info Pill */}
-          <div className="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3 flex items-center justify-between">
+          <div className="bg-[#F3F8F5] border border-[#134E2E]/20 rounded-xl p-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Sparkles size={16} className="text-teal-600" />
-              <span className="text-xs font-bold text-teal-900">Área: {effectiveArea}</span>
+              <Sparkles size={16} className="text-[#134E2E]" />
+              <span className="text-xs font-bold text-[#0B331E]">Área: {effectiveArea}</span>
             </div>
             {isCompleted && (
-              <span className="flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+              <span className="flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">
                 <CheckCircle2 size={13} />
                 <span>Atualmente Marcada como Vista</span>
               </span>
@@ -335,7 +335,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
           {/* Gerente Responsável Face ao Cargo */}
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1.5 flex items-center gap-1.5">
-              <User size={14} className="text-teal-600" />
+              <User size={14} className="text-[#134E2E]" />
               <span>Gerente Responsável pela Verificação (Face ao Cargo)</span>
             </label>
             {readOnly ? (
@@ -347,7 +347,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
                 <select
                   value={selectedManager}
                   onChange={(e) => setSelectedManager(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 hover:bg-white border border-gray-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 rounded-xl text-sm font-semibold text-gray-800 outline-hidden transition-colors"
+                  className="w-full p-2.5 bg-[#F6F9F7] hover:bg-white border border-gray-300 focus:border-[#134E2E] focus:ring-1 focus:ring-[#134E2E] rounded-xl text-sm font-semibold text-gray-800 outline-hidden transition-colors"
                 >
                   <option value="">-- Selecione o Gerente --</option>
                   {effectiveManagers.map(emp => (
@@ -374,7 +374,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
-                  <Camera size={14} className="text-teal-600" />
+                  <Camera size={14} className="text-[#134E2E]" />
                   <span>Captura de Evidência com Câmara</span>
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -392,7 +392,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="text-xs px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold flex items-center gap-1 border border-teal-200 transition-colors cursor-pointer"
+                    className="text-xs px-2.5 py-1 rounded-lg bg-[#F3F8F5] hover:bg-[#E6F0EA] text-[#134E2E] font-bold flex items-center gap-1 border border-[#134E2E]/20 transition-colors cursor-pointer"
                   >
                     <Upload size={12} />
                     <span>Carregar do Dispositivo</span>
@@ -410,7 +410,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
               </div>
 
               {/* Viewfinder area */}
-              <div className="relative bg-slate-950 rounded-2xl overflow-hidden aspect-video sm:aspect-16/9 flex items-center justify-center border-2 border-slate-800 shadow-inner">
+              <div className="relative bg-[#082616] rounded-2xl overflow-hidden aspect-video sm:aspect-16/9 flex items-center justify-center border-2 border-[#134E2E] shadow-inner">
                 <video
                   ref={videoRef}
                   autoPlay
@@ -425,29 +425,29 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
                       <button
                         type="button"
                         onClick={handleCapturePhoto}
-                        className="group flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-500 active:scale-95 text-white font-bold text-sm rounded-full shadow-lg transition-all border-2 border-white/80 cursor-pointer"
+                        className="group flex items-center gap-2 px-5 py-2.5 bg-[#FFC72C] hover:bg-[#E5B01B] active:scale-95 text-[#0B331E] font-black text-sm rounded-full shadow-lg transition-all border-2 border-white cursor-pointer"
                       >
-                        <div className="w-3 h-3 rounded-full bg-white group-hover:scale-125 transition-transform" />
+                        <div className="w-3 h-3 rounded-full bg-[#134E2E] group-hover:scale-125 transition-transform" />
                         <span>Tirar Foto de Evidência</span>
                       </button>
                     </div>
                   </>
                 ) : (
-                  <div className="p-6 text-center text-slate-400 space-y-3">
-                    <div className="w-12 h-12 rounded-full bg-slate-800 mx-auto flex items-center justify-center text-slate-300">
+                  <div className="p-6 text-center text-white/75 space-y-3">
+                    <div className="w-12 h-12 rounded-full bg-[#134E2E] mx-auto flex items-center justify-center text-[#FFC72C]">
                       {isStartingCamera ? (
-                        <RefreshCw size={24} className="animate-spin text-teal-400" />
+                        <RefreshCw size={24} className="animate-spin text-[#FFC72C]" />
                       ) : (
                         <CameraOff size={24} />
                       )}
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-slate-300">
+                      <p className="text-xs font-semibold text-white">
                         {isStartingCamera
                           ? 'A iniciar câmara em direto...'
                           : cameraError || 'Câmara em direto não iniciada'}
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-1">
+                      <p className="text-[11px] text-white/60 mt-1">
                         Pode ativar a câmara em direto ou tirar foto instantaneamente com a câmara do telemóvel/tablet.
                       </p>
                     </div>
@@ -456,7 +456,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
                         type="button"
                         onClick={() => startCamera(activeFacingMode)}
                         disabled={isStartingCamera}
-                        className="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="px-3.5 py-1.5 bg-[#FFC72C] hover:bg-[#E5B01B] text-[#0B331E] font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
                         <Camera size={14} />
                         <span>{isStartingCamera ? 'A Ligar Câmara...' : 'Ativar Câmara em Direto'}</span>
@@ -464,7 +464,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl border border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-1.5 bg-[#134E2E] hover:bg-[#1D6B42] text-white font-bold text-xs rounded-xl border border-white/20 transition-colors flex items-center gap-1.5 cursor-pointer"
                       >
                         <Upload size={14} />
                         <span>Tirar / Selecionar Foto</span>
@@ -503,7 +503,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
-                <ImageIcon size={14} className="text-teal-600" />
+                <ImageIcon size={14} className="text-[#134E2E]" />
                 <span>Evidências Fotográficas ({photos.length})</span>
               </label>
               {photos.length > 0 && !readOnly && (
@@ -528,7 +528,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
                 {photos.map((imgUrl, idx) => (
                   <div
                     key={idx}
-                    className="group relative bg-slate-900 rounded-xl overflow-hidden aspect-4/3 border border-gray-200 shadow-xs"
+                    className="group relative bg-[#0B331E] rounded-xl overflow-hidden aspect-4/3 border border-gray-200 shadow-xs"
                   >
                     <img
                       src={imgUrl}
@@ -586,7 +586,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Ex: Bancadas e grelhas desinfetadas com detergente sanitizante, sem sujidade residual..."
                 rows={2}
-                className="w-full p-2.5 bg-gray-50 hover:bg-white border border-gray-300 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 rounded-xl text-xs text-gray-800 outline-hidden transition-colors"
+                className="w-full p-2.5 bg-[#F6F9F7] hover:bg-white border border-gray-300 focus:border-[#134E2E] focus:ring-1 focus:ring-[#134E2E] rounded-xl text-xs text-gray-800 outline-hidden transition-colors"
               />
             )}
           </div>
@@ -632,7 +632,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
                 onClick={handleSave}
                 className={`px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-sm ${
                   canSave
-                    ? 'bg-teal-600 hover:bg-teal-700 text-white cursor-pointer active:scale-95 ring-2 ring-teal-500/30'
+                    ? 'bg-[#134E2E] hover:bg-[#0B331E] text-[#FFC72C] cursor-pointer active:scale-95 ring-2 ring-[#FFC72C]/40'
                     : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 }`}
                 title={!canSave ? 'Tire pelo menos 1 foto para poder guardar' : 'Guardar evidências e marcar como visto'}

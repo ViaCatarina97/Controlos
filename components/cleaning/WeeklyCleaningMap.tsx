@@ -63,8 +63,8 @@ export const WeeklyCleaningMap: React.FC<WeeklyCleaningMapProps> = ({
           onClick={() => setSelectedDayTab('all')}
           className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
             selectedDayTab === 'all'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
+              ? 'bg-[#134E2E] text-[#FFC72C] shadow-xs'
+              : 'bg-white text-gray-600 hover:bg-[#F3F8F5] border border-gray-200'
           }`}
         >
           Semana Completa (Todos os Dias)
@@ -83,13 +83,13 @@ export const WeeklyCleaningMap: React.FC<WeeklyCleaningMapProps> = ({
               onClick={() => setSelectedDayTab(day.key)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
                 isSelected
-                  ? 'bg-teal-700 text-white shadow-xs'
-                  : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
+                  ? 'bg-[#134E2E] text-[#FFC72C] shadow-xs'
+                  : 'bg-white text-gray-700 hover:bg-[#F3F8F5] border border-gray-200'
               }`}
             >
               <span>{day.label}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-semibold ${
-                isSelected ? 'bg-teal-800 text-teal-100' : 'bg-gray-100 text-gray-500'
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-md font-semibold tabular-nums ${
+                isSelected ? 'bg-[#0B331E] text-[#FFC72C]' : 'bg-gray-100 text-gray-500'
               }`}>
                 {completedCount}/{dayTasks.length}
               </span>
@@ -112,14 +112,14 @@ export const WeeklyCleaningMap: React.FC<WeeklyCleaningMapProps> = ({
               className="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden transition-all hover:shadow-md"
             >
               {/* Day Header */}
-              <div className="bg-slate-900 text-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-[#134E2E] border-b-2 border-[#FFC72C] text-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-teal-600 flex items-center justify-center font-black text-sm text-white">
+                  <div className="w-8 h-8 rounded-lg bg-[#FFC72C] flex items-center justify-center font-black text-sm text-[#0B331E]">
                     {day.shortLabel.substring(0, 2)}
                   </div>
                   <div>
                     <h3 className="font-bold text-base tracking-tight">{day.label}</h3>
-                    <p className="text-xs text-slate-400 font-medium">Data: {dayDate?.displayStr}</p>
+                    <p className="text-xs text-white/75 font-medium">Data: {dayDate?.displayStr}</p>
                   </div>
                 </div>
 
@@ -133,11 +133,11 @@ export const WeeklyCleaningMap: React.FC<WeeklyCleaningMapProps> = ({
                     return (
                       <div
                         key={s.key}
-                        className="hidden sm:flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700"
+                        className="hidden sm:flex items-center gap-1.5 bg-[#0B331E] px-2.5 py-1 rounded-lg border border-white/15"
                         title={`Turno ${s.label}: ${shiftMgr}`}
                       >
-                        <span className="text-slate-400 font-semibold">{s.label}:</span>
-                        <span className="font-bold text-teal-400">{doneCount}/{shiftTasks.length}</span>
+                        <span className="text-white/70 font-semibold">{s.label}:</span>
+                        <span className="font-bold text-[#FFC72C] tabular-nums">{doneCount}/{shiftTasks.length}</span>
                       </div>
                     );
                   })}
@@ -192,7 +192,7 @@ export const WeeklyCleaningMap: React.FC<WeeklyCleaningMapProps> = ({
                         {/* GERENTE DE TURNO IDENTIFIER */}
                         <div className="bg-white p-2 rounded-lg border border-gray-200/80">
                           <label className="block text-[10px] font-black uppercase tracking-wider text-gray-500 mb-1 flex items-center gap-1">
-                            <User size={12} className="text-teal-600" />
+                            <User size={12} className="text-[#134E2E]" />
                             <span>Gerente de Turno</span>
                           </label>
                           {readOnly ? (
@@ -203,7 +203,7 @@ export const WeeklyCleaningMap: React.FC<WeeklyCleaningMapProps> = ({
                             <select
                               value={shiftManager}
                               onChange={(e) => onUpdateShiftManager(day.key, shift.key, e.target.value)}
-                              className="w-full p-1.5 bg-gray-50 hover:bg-white border border-gray-300 focus:border-teal-500 rounded-md text-xs font-semibold text-gray-800 outline-hidden transition-colors"
+                              className="w-full p-1.5 bg-[#F6F9F7] hover:bg-white border border-gray-300 focus:border-[#134E2E] rounded-md text-xs font-semibold text-gray-800 outline-hidden transition-colors"
                             >
                               <option value="">-- Selecionar Gerente --</option>
                               {managerEmployees.map(emp => (
@@ -253,7 +253,7 @@ export const WeeklyCleaningMap: React.FC<WeeklyCleaningMapProps> = ({
                                       ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs hover:bg-emerald-700'
                                       : hasJustification
                                       ? 'bg-amber-100 border-amber-400 text-amber-700 hover:bg-amber-200'
-                                      : 'border-gray-300 bg-white hover:border-teal-500 hover:bg-teal-50'
+                                      : 'border-gray-300 bg-white hover:border-[#134E2E] hover:bg-[#F3F8F5]'
                                   } ${readOnly ? 'cursor-default' : 'cursor-pointer active:scale-95'}`}
                                   title={
                                     isCompleted 
@@ -290,10 +290,10 @@ export const WeeklyCleaningMap: React.FC<WeeklyCleaningMapProps> = ({
                                         <button
                                           type="button"
                                           onClick={() => onOpenEvidenceModal(task, day.key, shift.key)}
-                                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-100/90 hover:bg-teal-200 text-teal-900 font-bold text-[10px] transition-colors shadow-2xs"
+                                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F3F8F5] hover:bg-[#FFFBEB] text-[#134E2E] font-bold text-[10px] border border-[#134E2E]/20 transition-colors shadow-2xs"
                                           title="Ver evidências fotográficas capturadas"
                                         >
-                                          <Camera size={11} className="text-teal-700" />
+                                          <Camera size={11} className="text-[#134E2E]" />
                                           <span>{status?.photos?.length || 1} Evidência(s)</span>
                                         </button>
                                       </div>

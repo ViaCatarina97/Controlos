@@ -550,7 +550,7 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-gray-100">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-teal-100 text-teal-800">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-[#F3F8F5] text-[#134E2E] border border-[#134E2E]/20">
                 Operações & Higiene
               </span>
               {isValidated ? (
@@ -559,13 +559,13 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
                   <span>Semana Validada</span>
                 </span>
               ) : (
-                <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300">
+                <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-[#FFFBEB] text-[#78350F] border border-[#FFC72C]">
                   <AlertTriangle size={13} />
                   <span>Semana Aberta para Preenchimento</span>
                 </span>
               )}
             </div>
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight mt-2">
+            <h1 className="text-2xl font-black text-[#0B331E] tracking-tight mt-2">
               Plano de Limpeza
             </h1>
             <p className="text-xs text-gray-500 mt-1">
@@ -577,7 +577,7 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={() => window.print()}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 rounded-xl text-xs font-bold border border-gray-200 transition-colors"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#F3F8F5] text-gray-700 rounded-xl text-xs font-bold border border-gray-200 transition-colors"
               title="Imprimir Folha"
             >
               <Printer size={15} />
@@ -586,7 +586,7 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
 
             <button
               onClick={() => setIsManagementModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold border border-slate-300 transition-colors"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#F3F8F5] hover:bg-[#E6F0EA] text-[#134E2E] rounded-xl text-xs font-bold border border-[#134E2E]/25 transition-colors"
               title="Editar tarefas, áreas e modelo padrão"
             >
               <Settings2 size={15} />
@@ -596,7 +596,7 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
             {!isValidated ? (
               <button
                 onClick={() => setIsValidateModalOpen(true)}
-                className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+                className="flex items-center gap-1.5 px-4 py-2 bg-[#134E2E] hover:bg-[#0B331E] text-[#FFC72C] rounded-xl text-xs font-black shadow-xs transition-colors"
               >
                 <ShieldCheck size={16} />
                 <span>Validar & Encerrar Semana</span>
@@ -615,22 +615,22 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrevWeek}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-xl border border-gray-200 transition-colors"
+              className="p-2 text-gray-600 hover:bg-[#F3F8F5] rounded-xl border border-gray-200 transition-colors"
               title="Semana Anterior"
             >
               <ChevronLeft size={18} />
             </button>
 
-            <div className="px-4 py-1.5 bg-teal-50/70 border border-teal-200 rounded-xl flex items-center gap-2">
-              <Calendar size={16} className="text-teal-700" />
-              <span className="text-xs font-black text-teal-900">
+            <div className="px-4 py-1.5 bg-[#F3F8F5] border border-[#134E2E]/25 rounded-xl flex items-center gap-2">
+              <Calendar size={16} className="text-[#134E2E]" />
+              <span className="text-xs font-black text-[#0B331E]">
                 Semana {currentWeekPlan.weekNumber}: {currentWeekPlan.weekStartDate} a {currentWeekPlan.weekEndDate}
               </span>
             </div>
 
             <button
               onClick={handleNextWeek}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-xl border border-gray-200 transition-colors"
+              className="p-2 text-gray-600 hover:bg-[#F3F8F5] rounded-xl border border-gray-200 transition-colors"
               title="Semana Seguinte"
             >
               <ChevronRight size={18} />
@@ -639,7 +639,7 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
             {selectedMonday !== currentMondayStr && (
               <button
                 onClick={handleGoToCurrentWeek}
-                className="text-xs font-bold text-teal-700 hover:underline px-2"
+                className="text-xs font-bold text-[#134E2E] hover:underline px-2"
               >
                 Voltar à Semana Atual
               </button>
@@ -663,14 +663,14 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
       </div>
 
       {/* Main Navigation Tabs */}
-      <div className="flex items-center border-b border-gray-200 bg-white rounded-2xl p-1.5 shadow-2xs overflow-x-auto">
+      <div className="flex items-center border-b border-gray-200 bg-white rounded-2xl p-1.5 shadow-2xs overflow-x-auto gap-1">
         {/* Tab 1: Dashboard & Desempenho (Principal) */}
         <button
           onClick={() => setActiveTab('dashboard')}
           className={`flex-1 min-w-max py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
             activeTab === 'dashboard'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+              ? 'bg-[#134E2E] text-[#FFC72C] shadow-xs'
+              : 'text-gray-600 hover:text-[#134E2E] hover:bg-[#F3F8F5]'
           }`}
         >
           <BarChart3 size={16} />
@@ -682,8 +682,8 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
           onClick={() => setActiveTab('organograma')}
           className={`flex-1 min-w-max py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
             activeTab === 'organograma'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+              ? 'bg-[#134E2E] text-[#FFC72C] shadow-xs'
+              : 'text-gray-600 hover:text-[#134E2E] hover:bg-[#F3F8F5]'
           }`}
         >
           <GitFork size={16} />
@@ -695,14 +695,14 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
           onClick={() => setActiveTab('weekly')}
           className={`flex-1 min-w-max py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
             activeTab === 'weekly'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+              ? 'bg-[#134E2E] text-[#FFC72C] shadow-xs'
+              : 'text-gray-600 hover:text-[#134E2E] hover:bg-[#F3F8F5]'
           }`}
         >
           <Sparkles size={16} />
           <span>Mapa Limpezas Semanal</span>
           <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-            activeTab === 'weekly' ? 'bg-teal-800 text-white' : 'bg-gray-100 text-gray-600'
+            activeTab === 'weekly' ? 'bg-[#0B331E] text-[#FFC72C]' : 'bg-gray-100 text-gray-600'
           }`}>
             {stats.completedWeekly}/{stats.totalWeekly}
           </span>
@@ -711,19 +711,19 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
         {/* Tab 3: Limpezas Extraordinárias */}
         <button
           onClick={() => setActiveTab('extraordinary')}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+          className={`flex-1 min-w-max py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
             activeTab === 'extraordinary'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+              ? 'bg-[#134E2E] text-[#FFC72C] shadow-xs'
+              : 'text-gray-600 hover:text-[#134E2E] hover:bg-[#F3F8F5]'
           }`}
         >
           <Sparkles size={16} />
           <span>Limpezas Extraordinárias</span>
           <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
             activeTab === 'extraordinary'
-              ? 'bg-teal-800 text-white'
+              ? 'bg-[#0B331E] text-[#FFC72C]'
               : pendingExtraordinaryCount > 0
-                ? 'bg-amber-100 text-amber-800 border border-amber-300 font-black'
+                ? 'bg-[#FFFBEB] text-[#78350F] border border-[#FFC72C] font-black'
                 : 'bg-gray-100 text-gray-600'
           }`}>
             {pendingExtraordinaryCount > 0 ? `${pendingExtraordinaryCount} pendente(s)` : extraordinaryTasks.length}
@@ -733,16 +733,16 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
         {/* Tab 4: Mapa Limpezas Zelador */}
         <button
           onClick={() => setActiveTab('zelador')}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+          className={`flex-1 min-w-max py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
             activeTab === 'zelador'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+              ? 'bg-[#134E2E] text-[#FFC72C] shadow-xs'
+              : 'text-gray-600 hover:text-[#134E2E] hover:bg-[#F3F8F5]'
           }`}
         >
           <Layers size={16} />
           <span>Mapa Limpezas Zelador</span>
           <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-            activeTab === 'zelador' ? 'bg-teal-800 text-white' : 'bg-gray-100 text-gray-600'
+            activeTab === 'zelador' ? 'bg-[#0B331E] text-[#FFC72C]' : 'bg-gray-100 text-gray-600'
           }`}>
             {zeladorTasks.length}
           </span>
@@ -751,16 +751,16 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
         {/* Tab 4: Histórico */}
         <button
           onClick={() => setActiveTab('history')}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+          className={`flex-1 min-w-max py-3 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
             activeTab === 'history'
-              ? 'bg-teal-700 text-white shadow-xs'
-              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+              ? 'bg-[#134E2E] text-[#FFC72C] shadow-xs'
+              : 'text-gray-600 hover:text-[#134E2E] hover:bg-[#F3F8F5]'
           }`}
         >
           <History size={16} />
           <span>Histórico</span>
           <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-            activeTab === 'history' ? 'bg-teal-800 text-white' : 'bg-gray-100 text-gray-600'
+            activeTab === 'history' ? 'bg-[#0B331E] text-[#FFC72C]' : 'bg-gray-100 text-gray-600'
           }`}>
             {plans.length}
           </span>
@@ -771,7 +771,7 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
       {(activeTab === 'weekly' || activeTab === 'zelador') && (
         <div className="bg-white p-4 rounded-2xl shadow-xs border border-gray-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <ListFilter size={16} className="text-teal-700" />
+            <ListFilter size={16} className="text-[#134E2E]" />
             <span className="text-xs font-bold uppercase tracking-wider text-gray-700">Filtros:</span>
           </div>
 
@@ -838,7 +838,7 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
                 value={searchTask}
                 onChange={(e) => setSearchTask(e.target.value)}
                 placeholder="Pesquisar tarefa..."
-                className="pl-8 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-hidden w-40 sm:w-48"
+                className="pl-8 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#134E2E] outline-hidden w-40 sm:w-48"
               />
             </div>
           </div>

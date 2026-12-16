@@ -64,19 +64,19 @@ export const ValidateWeekModal: React.FC<ValidateWeekModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-fade-in">
       <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col">
         {/* Header */}
-        <div className="px-6 py-4 bg-emerald-700 text-white flex justify-between items-center">
+        <div className="px-6 py-4 bg-[#134E2E] border-b-4 border-[#FFC72C] text-white flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <ShieldCheck size={24} className="text-emerald-200" />
+            <ShieldCheck size={24} className="text-[#FFC72C]" />
             <div>
               <h3 className="font-bold text-base tracking-tight">Validar e Encerrar Semana</h3>
-              <p className="text-xs text-emerald-100">
+              <p className="text-xs text-white/75">
                 Semana {currentWeek.weekNumber} ({currentWeek.weekStartDate} a {currentWeek.weekEndDate})
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-emerald-800 rounded-lg transition-colors text-white"
+            className="p-1 hover:bg-[#0B331E] rounded-lg transition-colors text-white"
           >
             <X size={20} />
           </button>
@@ -197,7 +197,7 @@ export const ValidateWeekModal: React.FC<ValidateWeekModalProps> = ({
                     onClick={() => setSelectedRole(item.key as any)}
                     className={`py-2 px-1 text-xs font-bold rounded-xl border text-center transition-all ${
                       selectedRole === item.key
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        ? 'bg-[#134E2E] text-[#FFC72C] border-[#0B331E] shadow-xs'
                         : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
                     }`}
                   >
@@ -216,7 +216,7 @@ export const ValidateWeekModal: React.FC<ValidateWeekModalProps> = ({
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
                 placeholder="Ex: Semana concluída com conformidade de 95%, auditoria interna efetuada..."
-                className="w-full p-2.5 text-sm border border-gray-300 rounded-xl outline-hidden focus:ring-2 focus:ring-emerald-500"
+                className="w-full p-2.5 text-sm border border-gray-300 rounded-xl outline-hidden focus:ring-2 focus:ring-[#134E2E]"
               />
             </div>
 
@@ -230,7 +230,7 @@ export const ValidateWeekModal: React.FC<ValidateWeekModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md transition-colors"
+                className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-[#0B331E] bg-[#FFC72C] hover:bg-[#E5B01B] rounded-xl shadow-md transition-colors"
               >
                 <UserCheck size={16} />
                 <span>Validar e Encerrar Folha</span>

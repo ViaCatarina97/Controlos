@@ -383,15 +383,15 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
         <div className="bg-white p-5 rounded-2xl shadow-xs border border-gray-200 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Evidências / Fotos</span>
-            <div className="p-2 bg-teal-50 text-teal-700 rounded-xl">
+            <div className="p-2 bg-[#F3F8F5] text-[#134E2E] rounded-xl">
               <Camera size={18} />
             </div>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-teal-700">{totalPhotosCount}</span>
+            <span className="text-3xl font-black text-[#134E2E] tabular-nums">{totalPhotosCount}</span>
             <span className="text-xs text-gray-500">registadas</span>
           </div>
-          <p className="mt-3 text-[11px] text-teal-600 font-medium">
+          <p className="mt-3 text-[11px] text-[#134E2E] font-medium">
             {weeklyPhotosList.length} semanais • {zeladorPhotosList.length} zelador
           </p>
         </div>
@@ -400,13 +400,13 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
         <div className="bg-white p-5 rounded-2xl shadow-xs border border-gray-200 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Cobertura de Áreas</span>
-            <div className="p-2 bg-indigo-50 text-indigo-700 rounded-xl">
+            <div className="p-2 bg-[#FFFBEB] text-[#0B331E] rounded-xl border border-[#FFC72C]/40">
               <GitFork size={18} />
             </div>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-indigo-700">{areas.length - unassignedAreasList.length}/{areas.length}</span>
-            <span className="text-xs text-indigo-600 font-bold">({assignedAreasCoverageRate}%)</span>
+            <span className="text-3xl font-black text-[#0B331E] tabular-nums">{areas.length - unassignedAreasList.length}/{areas.length}</span>
+            <span className="text-xs text-[#134E2E] font-bold tabular-nums">({assignedAreasCoverageRate}%)</span>
           </div>
           <p className="mt-3 text-[11px] text-gray-500">
             {unassignedAreasList.length > 0 ? (
@@ -421,19 +421,19 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
         <div className="bg-white p-5 rounded-2xl shadow-xs border border-gray-200 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-500">Gerentes Titulares</span>
-            <div className="p-2 bg-amber-50 text-amber-700 rounded-xl">
-              <Crown size={18} />
+            <div className="p-2 bg-[#FFFBEB] text-[#0B331E] rounded-xl">
+              <Crown size={18} className="text-[#E5B01B]" />
             </div>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-gray-900">{managerAreaMetrics.length}</span>
+            <span className="text-3xl font-black text-[#0B331E] tabular-nums">{managerAreaMetrics.length}</span>
             <span className="text-xs text-gray-500">com áreas</span>
           </div>
           <div className="mt-3 flex items-center justify-between text-[11px]">
             {onNavigateToFlowchart && (
               <button
                 onClick={onNavigateToFlowchart}
-                className="text-teal-700 hover:text-teal-900 font-bold flex items-center gap-1 group"
+                className="text-[#134E2E] hover:text-[#0B331E] font-bold flex items-center gap-1 group"
               >
                 <span>Ver Fluxograma</span>
                 <ChevronRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
@@ -446,7 +446,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
       {/* FILTER BAR FOR RESPONSIBLE MANAGER */}
       <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="p-1.5 bg-teal-50 text-teal-700 rounded-lg">
+          <span className="p-1.5 bg-[#F3F8F5] text-[#134E2E] rounded-lg">
             <Filter size={16} />
           </span>
           <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
@@ -455,7 +455,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
           <select
             value={selectedManagerFilter}
             onChange={(e) => setSelectedManagerFilter(e.target.value)}
-            className="p-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-800 outline-hidden focus:ring-2 focus:ring-teal-500"
+            className="p-2 bg-[#F6F9F7] border border-gray-200 rounded-xl text-xs font-bold text-gray-800 outline-hidden focus:ring-2 focus:ring-[#134E2E]"
           >
             <option value="all">Todos os Gerentes Responsáveis</option>
             {managerAreaMetrics.map(m => (
@@ -472,7 +472,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
         {selectedManagerFilter !== 'all' && (
           <button
             onClick={() => setSelectedManagerFilter('all')}
-            className="text-xs font-bold text-teal-700 hover:underline"
+            className="text-xs font-bold text-[#134E2E] hover:underline"
           >
             Limpar Filtro
           </button>
@@ -481,11 +481,11 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
 
       {/* SECTION 1: PONTO DE SITUAÇÃO POR GERENTE (RESPONSÁVEL DESSA ÁREA) */}
       <div className="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden">
-        <div className="px-6 py-5 bg-gray-50/80 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-6 py-5 bg-[#F6F9F7] border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <Crown size={20} className="text-amber-500" />
-              <h3 className="font-bold text-base text-gray-900 tracking-tight">
+              <Crown size={20} className="text-[#E5B01B]" />
+              <h3 className="font-bold text-base text-[#0B331E] tracking-tight">
                 Ponto de Situação por Gerente (Responsável de Área)
               </h3>
             </div>
@@ -498,7 +498,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
             {onNavigateToFlowchart && (
               <button
                 onClick={onNavigateToFlowchart}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-xl text-xs font-bold transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#134E2E] hover:bg-[#0B331E] text-[#FFC72C] rounded-xl text-xs font-bold transition-colors whitespace-nowrap"
               >
                 <GitFork size={14} />
                 <span>Editar no Fluxograma</span>
@@ -519,7 +519,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
               {onNavigateToFlowchart && (
                 <button
                   onClick={onNavigateToFlowchart}
-                  className="mt-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold transition-colors shadow-2xs"
+                  className="mt-2 px-4 py-2 bg-[#FFC72C] hover:bg-[#E5B01B] text-[#0B331E] rounded-xl text-xs font-bold transition-colors shadow-2xs"
                 >
                   Abrir Fluxograma de Responsáveis
                 </button>
@@ -530,20 +530,11 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
               {managerAreaMetrics
                 .filter(m => selectedManagerFilter === 'all' || m.managerName === selectedManagerFilter)
                 .map((mgr) => {
-                  const rateColor =
-                    mgr.rate >= 90
-                      ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                      : mgr.rate >= 75
-                      ? 'text-teal-700 bg-teal-50 border-teal-200'
-                      : mgr.rate >= 50
-                      ? 'text-amber-700 bg-amber-50 border-amber-200'
-                      : 'text-red-700 bg-red-50 border-red-200';
-
                   const statusBadge =
                     mgr.rate >= 90
                       ? { text: 'Conformidade Excelente', bg: 'bg-emerald-100 text-emerald-800' }
                       : mgr.rate >= 75
-                      ? { text: 'Bom Desempenho', bg: 'bg-teal-100 text-teal-800' }
+                      ? { text: 'Bom Desempenho', bg: 'bg-[#F3F8F5] text-[#134E2E]' }
                       : mgr.rate >= 50
                       ? { text: 'Atenção Necessária', bg: 'bg-amber-100 text-amber-800' }
                       : { text: 'Crítico / Intervenção', bg: 'bg-red-100 text-red-800' };
@@ -551,25 +542,25 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                   return (
                     <div
                       key={mgr.managerName}
-                      className="bg-white rounded-2xl border border-gray-200 p-5 shadow-2xs hover:shadow-xs hover:border-teal-400 transition-all flex flex-col justify-between space-y-4"
+                      className="bg-white rounded-2xl border border-gray-200 p-5 shadow-2xs hover:shadow-xs hover:border-[#134E2E] transition-all flex flex-col justify-between space-y-4"
                     >
                       <div>
                         {/* Header */}
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-black text-sm shadow-2xs">
+                            <div className="w-10 h-10 rounded-xl bg-[#134E2E] text-[#FFC72C] flex items-center justify-center font-black text-sm shadow-2xs">
                               {mgr.managerName.split(' ').map(n => n[0]).slice(0, 2).join('')}
                             </div>
                             <div>
                               <div className="flex items-center gap-1.5">
-                                <Crown size={12} className="text-amber-500" />
-                                <h4 className="font-bold text-xs text-gray-900">{mgr.managerName}</h4>
+                                <Crown size={12} className="text-[#E5B01B]" />
+                                <h4 className="font-bold text-xs text-[#0B331E]">{mgr.managerName}</h4>
                               </div>
                               <span className="text-[10px] text-gray-500 font-medium">{mgr.managerRole}</span>
                             </div>
                           </div>
 
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${statusBadge.bg}`}>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${statusBadge.bg}`}>
                             {statusBadge.text}
                           </span>
                         </div>
@@ -587,7 +578,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                                   key={a}
                                   className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-gray-100 text-gray-800 border border-gray-200 flex items-center gap-1"
                                 >
-                                  <span className={`w-1.5 h-1.5 rounded-full ${meta?.badgeBg || 'bg-teal-500'}`}></span>
+                                  <span className={`w-1.5 h-1.5 rounded-full ${meta?.badgeBg || 'bg-[#134E2E]'}`}></span>
                                   <span>{a}</span>
                                 </span>
                               );
@@ -599,7 +590,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                         <div className="mt-4 space-y-1.5">
                           <div className="flex items-center justify-between text-xs">
                             <span className="text-gray-600 font-medium">Cumprimento das suas áreas:</span>
-                            <span className="font-black text-gray-900">{mgr.completedTasks}/{mgr.totalTasks} ({mgr.rate}%)</span>
+                            <span className="font-black text-gray-900 tabular-nums">{mgr.completedTasks}/{mgr.totalTasks} ({mgr.rate}%)</span>
                           </div>
                           <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
                             <div
@@ -615,19 +606,19 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                         <div className="mt-4 grid grid-cols-4 gap-2 pt-3 border-t border-gray-100 text-center">
                           <div className="bg-gray-50/80 p-2 rounded-xl border border-gray-100">
                             <span className="text-[9px] font-bold text-gray-400 uppercase block">Total</span>
-                            <span className="text-xs font-black text-gray-800">{mgr.totalTasks}</span>
+                            <span className="text-xs font-black text-gray-800 tabular-nums">{mgr.totalTasks}</span>
                           </div>
                           <div className="bg-emerald-50/50 p-2 rounded-xl border border-emerald-100">
                             <span className="text-[9px] font-bold text-emerald-600 uppercase block">Feitas</span>
-                            <span className="text-xs font-black text-emerald-700">{mgr.completedTasks}</span>
+                            <span className="text-xs font-black text-emerald-700 tabular-nums">{mgr.completedTasks}</span>
                           </div>
-                          <div className="bg-teal-50/50 p-2 rounded-xl border border-teal-100">
-                            <span className="text-[9px] font-bold text-teal-600 uppercase block">Fotos</span>
-                            <span className="text-xs font-black text-teal-700">{mgr.withPhotosTasks}</span>
+                          <div className="bg-[#F3F8F5] p-2 rounded-xl border border-[#134E2E]/15">
+                            <span className="text-[9px] font-bold text-[#134E2E] uppercase block">Fotos</span>
+                            <span className="text-xs font-black text-[#0B331E] tabular-nums">{mgr.withPhotosTasks}</span>
                           </div>
                           <div className="bg-red-50/50 p-2 rounded-xl border border-red-100">
                             <span className="text-[9px] font-bold text-red-500 uppercase block">Pendentes</span>
-                            <span className="text-xs font-black text-red-600">{mgr.pendingTasks}</span>
+                            <span className="text-xs font-black text-red-600 tabular-nums">{mgr.pendingTasks}</span>
                           </div>
                         </div>
                       </div>
@@ -637,7 +628,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                         <span>{mgr.justifiedTasks} justificada(s)</span>
                         <button
                           onClick={() => setSelectedManagerFilter(mgr.managerName)}
-                          className="text-teal-700 font-bold hover:underline flex items-center gap-0.5"
+                          className="text-[#134E2E] font-bold hover:underline flex items-center gap-0.5"
                         >
                           <span>Ver tarefas das áreas</span>
                           <ChevronRight size={11} />
@@ -678,11 +669,11 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
 
       {/* SECTION 2: PONTO DE SITUAÇÃO POR ÁREA (COM GERENTE RESPONSÁVEL) */}
       <div className="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 bg-gray-50/80 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-6 py-4 bg-[#F6F9F7] border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Layers size={18} className="text-teal-700" />
+            <Layers size={18} className="text-[#134E2E]" />
             <div>
-              <h3 className="font-bold text-sm text-gray-900 uppercase tracking-tight">
+              <h3 className="font-bold text-sm text-[#0B331E] uppercase tracking-tight">
                 Ponto de Situação por Área (Com Gerente Responsável)
               </h3>
               <p className="text-[11px] text-gray-500">
@@ -699,7 +690,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
         {/* Table View of Area Status with Managers */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-gray-100/60 text-gray-600 font-bold uppercase tracking-wider border-b border-gray-200">
+            <thead className="bg-[#134E2E] text-white font-bold uppercase tracking-wider border-b-2 border-[#FFC72C]">
               <tr>
                 <th className="p-3.5">Área Operacional</th>
                 <th className="p-3.5">Gerente Responsável</th>
@@ -718,16 +709,16 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                   area.rate >= 90
                     ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
                     : area.rate >= 75
-                    ? 'text-teal-700 bg-teal-50 border-teal-200'
+                    ? 'text-[#134E2E] bg-[#F3F8F5] border-[#134E2E]/20'
                     : area.rate >= 50
                     ? 'text-amber-700 bg-amber-50 border-amber-200'
                     : 'text-red-700 bg-red-50 border-red-200';
 
                 return (
-                  <tr key={area.area} className="hover:bg-gray-50/70 transition-colors">
+                  <tr key={area.area} className="hover:bg-[#F3F8F5]/60 transition-colors">
                     <td className="p-3.5">
                       <div className="flex items-center gap-2">
-                        <span className={`w-2.5 h-2.5 rounded-full ${meta?.badgeBg || 'bg-teal-500'}`}></span>
+                        <span className={`w-2.5 h-2.5 rounded-full ${meta?.badgeBg || 'bg-[#134E2E]'}`}></span>
                         <div>
                           <span className="font-bold text-gray-900 text-xs block">{area.area}</span>
                           <span className="text-[10px] text-gray-400 font-medium">
@@ -741,7 +732,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                     <td className="p-3.5">
                       {area.managerName ? (
                         <div className="flex items-center gap-1.5">
-                          <Crown size={12} className="text-amber-500" />
+                          <Crown size={12} className="text-[#E5B01B]" />
                           <span className="font-bold text-gray-900 text-xs">{area.managerName}</span>
                           {area.managerRole && (
                             <span className="text-[10px] text-gray-500">({area.managerRole})</span>
@@ -755,26 +746,26 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                       )}
                     </td>
 
-                    <td className="p-3.5 text-center font-semibold text-gray-700">
+                    <td className="p-3.5 text-center font-semibold text-gray-700 tabular-nums">
                       {area.total}
                     </td>
 
-                    <td className="p-3.5 text-center font-bold text-emerald-600">
+                    <td className="p-3.5 text-center font-bold text-emerald-600 tabular-nums">
                       {area.completed}
                     </td>
 
                     <td className="p-3.5 text-center">
-                      <span className="inline-flex items-center gap-1 font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
+                      <span className="inline-flex items-center gap-1 font-bold text-[#134E2E] bg-[#F3F8F5] px-2 py-0.5 rounded-md border border-[#134E2E]/20 tabular-nums">
                         <Camera size={12} />
                         <span>{area.withPhotos}</span>
                       </span>
                     </td>
 
-                    <td className="p-3.5 text-center font-semibold text-amber-600">
+                    <td className="p-3.5 text-center font-semibold text-amber-600 tabular-nums">
                       {area.justified}
                     </td>
 
-                    <td className="p-3.5 text-center font-bold text-red-500">
+                    <td className="p-3.5 text-center font-bold text-red-500 tabular-nums">
                       {area.pending}
                     </td>
 
@@ -788,7 +779,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                             style={{ width: `${area.rate}%` }}
                           />
                         </div>
-                        <span className={`px-2 py-0.5 rounded-md font-black text-xs border ${rateColor}`}>
+                        <span className={`px-2 py-0.5 rounded-md font-black text-xs border tabular-nums ${rateColor}`}>
                           {area.rate}%
                         </span>
                       </div>
@@ -803,11 +794,11 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
 
       {/* SECTION 3: SUPERVISÃO POR TURNO (SHIFT MANAGERS) - COMPLEMENTAR */}
       <div className="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 bg-gray-50/80 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-6 py-4 bg-[#F6F9F7] border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Users size={18} className="text-teal-700" />
+            <Users size={18} className="text-[#134E2E]" />
             <div>
-              <h3 className="font-bold text-sm text-gray-900 uppercase tracking-tight">
+              <h3 className="font-bold text-sm text-[#0B331E] uppercase tracking-tight">
                 Supervisão por Turno (Abertura, Intermédio e Fecho)
               </h3>
               <p className="text-[11px] text-gray-500">
@@ -815,14 +806,14 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
               </p>
             </div>
           </div>
-          <span className="text-xs text-gray-600 font-semibold bg-gray-100 px-3 py-1 rounded-full">
+          <span className="text-xs text-[#134E2E] font-semibold bg-[#F3F8F5] border border-[#134E2E]/15 px-3 py-1 rounded-lg">
             {shiftManagerMetricsList.filter(m => m.shiftsCount > 0).length} gerentes com turnos ativos
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-gray-100/60 text-gray-600 font-bold uppercase tracking-wider border-b border-gray-200">
+            <thead className="bg-[#134E2E] text-white font-bold uppercase tracking-wider border-b-2 border-[#FFC72C]">
               <tr>
                 <th className="p-3.5">Gerente de Turno</th>
                 <th className="p-3.5 text-center">Turnos Geridos</th>
@@ -840,50 +831,50 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                   m.rate >= 90
                     ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
                     : m.rate >= 75
-                    ? 'text-teal-700 bg-teal-50 border-teal-200'
+                    ? 'text-[#134E2E] bg-[#F3F8F5] border-[#134E2E]/20'
                     : m.rate >= 50
                     ? 'text-amber-700 bg-amber-50 border-amber-200'
                     : 'text-red-700 bg-red-50 border-red-200';
 
                 return (
-                  <tr key={m.name} className="hover:bg-gray-50/70 transition-colors">
+                  <tr key={m.name} className="hover:bg-[#F3F8F5]/60 transition-colors">
                     <td className="p-3.5">
                       <div className="flex items-center gap-2">
                         <div className="font-bold text-xs text-gray-900">{m.name}</div>
                         {m.roleLabel && (
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
                             m.roleLabel.includes('Restaurante')
-                              ? 'bg-purple-50 text-purple-700 border-purple-200'
-                              : 'bg-blue-50 text-blue-700 border-blue-200'
+                              ? 'bg-[#FFFBEB] text-[#0B331E] border-[#FFC72C]/50'
+                              : 'bg-[#F3F8F5] text-[#134E2E] border-[#134E2E]/20'
                           }`}>
                             {m.roleLabel}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="p-3.5 text-center font-semibold text-gray-700">
+                    <td className="p-3.5 text-center font-semibold text-gray-700 tabular-nums">
                       {m.shiftsCount > 0 ? (
                         <span className="px-2 py-0.5 bg-gray-100 rounded-md font-bold">{m.shiftsCount}</span>
                       ) : (
                         <span className="text-gray-400 italic">0 turnos</span>
                       )}
                     </td>
-                    <td className="p-3.5 text-center font-bold text-gray-800">
+                    <td className="p-3.5 text-center font-bold text-gray-800 tabular-nums">
                       {m.tasksTotal}
                     </td>
-                    <td className="p-3.5 text-center font-bold text-emerald-600">
+                    <td className="p-3.5 text-center font-bold text-emerald-600 tabular-nums">
                       {m.tasksCompleted}
                     </td>
                     <td className="p-3.5 text-center">
-                      <span className="inline-flex items-center gap-1 font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
+                      <span className="inline-flex items-center gap-1 font-bold text-[#134E2E] bg-[#F3F8F5] px-2 py-0.5 rounded-md border border-[#134E2E]/20 tabular-nums">
                         <Camera size={12} />
                         <span>{m.tasksWithPhotos}</span>
                       </span>
                     </td>
-                    <td className="p-3.5 text-center font-semibold text-amber-600">
+                    <td className="p-3.5 text-center font-semibold text-amber-600 tabular-nums">
                       {m.tasksJustified}
                     </td>
-                    <td className="p-3.5 text-center font-bold text-red-500">
+                    <td className="p-3.5 text-center font-bold text-red-500 tabular-nums">
                       {m.tasksPending}
                     </td>
                     <td className="p-3.5 text-right">
@@ -957,8 +948,8 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
         <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-6 flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <ShieldCheck size={20} className="text-teal-700" />
-              <h3 className="font-bold text-sm text-gray-900 uppercase tracking-tight">
+              <ShieldCheck size={20} className="text-[#134E2E]" />
+              <h3 className="font-bold text-sm text-[#0B331E] uppercase tracking-tight">
                 Supervisão e Validação da Semana
               </h3>
             </div>
@@ -996,10 +987,10 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
 
       {/* Galeria de Evidências Fotográficas Recentes */}
       <div className="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 bg-gray-50/80 border-b border-gray-200 flex items-center justify-between">
+        <div className="px-6 py-4 bg-[#F6F9F7] border-b border-gray-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Camera size={18} className="text-teal-700" />
-            <h3 className="font-bold text-sm text-gray-900 uppercase tracking-tight">
+            <Camera size={18} className="text-[#134E2E]" />
+            <h3 className="font-bold text-sm text-[#0B331E] uppercase tracking-tight">
               Galeria de Evidências da Limpeza ({totalPhotosCount} fotos)
             </h3>
           </div>
@@ -1027,7 +1018,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                     title: item.taskName,
                     subtitle: `${item.area} • Turno ${item.shift} • Gerente: ${item.manager || 'Não atribuído'}`
                   })}
-                  className="group relative rounded-xl overflow-hidden border border-gray-200 aspect-square bg-gray-100 cursor-pointer hover:border-teal-500 hover:shadow-md transition-all"
+                  className="group relative rounded-xl overflow-hidden border border-gray-200 aspect-square bg-gray-100 cursor-pointer hover:border-[#134E2E] hover:shadow-md transition-all"
                 >
                   <img
                     src={item.photo}
@@ -1053,7 +1044,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                     title: `Zelador: ${item.taskName}`,
                     subtitle: `${item.area} • Funcionário: ${item.manager}`
                   })}
-                  className="group relative rounded-xl overflow-hidden border border-indigo-200 aspect-square bg-indigo-50 cursor-pointer hover:border-indigo-500 hover:shadow-md transition-all"
+                  className="group relative rounded-xl overflow-hidden border border-[#FFC72C]/60 aspect-square bg-[#FFFBEB] cursor-pointer hover:border-[#134E2E] hover:shadow-md transition-all"
                 >
                   <img
                     src={item.photo}
@@ -1065,7 +1056,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
                     <span className="text-[10px] font-bold line-clamp-1">Zelador: {item.taskName}</span>
                     <span className="text-[9px] text-gray-300 line-clamp-1">{item.manager}</span>
                   </div>
-                  <div className="absolute top-1 right-1 bg-indigo-900/80 text-white p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="absolute top-1 right-1 bg-[#134E2E] text-[#FFC72C] p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
                     <Eye size={12} />
                   </div>
                 </div>
@@ -1101,7 +1092,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
             </div>
             <div className="p-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between text-xs text-gray-600">
               <span className="font-medium flex items-center gap-1">
-                <Camera size={14} className="text-teal-700" />
+                <Camera size={14} className="text-[#134E2E]" />
                 Evidência fotográfica de limpeza
               </span>
               <button

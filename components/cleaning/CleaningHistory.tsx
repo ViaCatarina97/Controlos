@@ -55,7 +55,7 @@ export const CleaningHistory: React.FC<CleaningHistoryProps> = ({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Pesquisar semana ou validador..."
-              className="pl-9 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-teal-500 outline-hidden w-64"
+              className="pl-9 pr-3 py-1.5 bg-[#F6F9F7] border border-gray-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#134E2E] outline-hidden w-64"
             />
           </div>
 
@@ -63,7 +63,7 @@ export const CleaningHistory: React.FC<CleaningHistoryProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="p-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-hidden"
+            className="p-1.5 bg-[#F6F9F7] border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-hidden"
           >
             <option value="all">Todos os Estados</option>
             <option value="validada">Validadas / Encerradas</option>
@@ -95,14 +95,14 @@ export const CleaningHistory: React.FC<CleaningHistoryProps> = ({
               <div
                 key={plan.id}
                 className={`bg-white rounded-2xl p-5 border transition-all flex flex-col justify-between shadow-xs hover:shadow-md ${
-                  isCurrent ? 'border-teal-500 ring-2 ring-teal-100' : 'border-gray-200'
+                  isCurrent ? 'border-[#134E2E] ring-2 ring-[#FFC72C]/50' : 'border-gray-200'
                 }`}
               >
                 <div>
                   {/* Top Badge */}
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-xs font-black uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
-                      <Calendar size={14} className="text-teal-600" />
+                    <span className="text-xs font-black uppercase tracking-wider text-[#0B331E] flex items-center gap-1.5">
+                      <Calendar size={14} className="text-[#134E2E]" />
                       <span>Semana {plan.weekNumber} ({plan.year})</span>
                     </span>
 
@@ -169,7 +169,7 @@ export const CleaningHistory: React.FC<CleaningHistoryProps> = ({
                 <div className="pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
                   <button
                     onClick={() => onSelectWeek(plan.weekStartDate)}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-colors shadow-2xs"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 bg-[#134E2E] hover:bg-[#0B331E] text-[#FFC72C] rounded-xl text-xs font-bold transition-colors shadow-2xs"
                   >
                     <span>Abrir Folha</span>
                     <ArrowRight size={14} />

@@ -39,16 +39,16 @@ export const ZeladorCleaningMap: React.FC<ZeladorCleaningMapProps> = ({
   return (
     <div className="space-y-6">
       {/* Information Header Banner */}
-      <div className="bg-indigo-900 text-white p-5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#134E2E] border-b-4 border-[#FFC72C] text-white p-5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
           <h3 className="text-base font-bold tracking-tight">Mapa de Limpezas do Zelador</h3>
-          <p className="text-xs text-indigo-200 mt-0.5">
+          <p className="text-xs text-white/75 mt-0.5">
             Tarefas de manutenção profunda e higienização técnica semanal
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="bg-indigo-800/80 px-3 py-1.5 rounded-xl border border-indigo-700/60 text-xs">
-            <span className="text-indigo-300 font-medium">Responsável Padrão: </span>
+          <div className="bg-[#0B331E] px-3 py-1.5 rounded-xl border border-[#FFC72C]/40 text-xs">
+            <span className="text-[#FFC72C] font-medium">Responsável Padrão: </span>
             <span className="font-bold text-white">Gilberto Soutelo (ou selecionável)</span>
           </div>
         </div>
@@ -133,7 +133,7 @@ export const ZeladorCleaningMap: React.FC<ZeladorCleaningMapProps> = ({
                                 className={`w-5 h-5 rounded-md mx-auto flex items-center justify-center transition-all border ${
                                   isCompleted
                                     ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs hover:bg-emerald-700'
-                                    : 'border-gray-300 bg-white hover:border-indigo-500 hover:bg-indigo-50'
+                                    : 'border-gray-300 bg-white hover:border-[#134E2E] hover:bg-[#F3F8F5]'
                                 } ${readOnly ? 'cursor-default' : 'cursor-pointer active:scale-95'}`}
                                 title={isCompleted ? 'Ver evidências fotográficas' : 'Marcar como visto (abrir câmara para foto de evidência)'}
                               >
@@ -154,7 +154,7 @@ export const ZeladorCleaningMap: React.FC<ZeladorCleaningMapProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => onOpenEvidenceModal(task)}
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-100 hover:bg-teal-200 text-teal-900 font-bold text-[10px] transition-colors w-fit"
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F3F8F5] hover:bg-[#FFFBEB] text-[#134E2E] border border-[#134E2E]/20 font-bold text-[10px] transition-colors w-fit"
                                     >
                                       <Camera size={10} />
                                       <span>{status.photos?.length || 1} Evidência(s)</span>
@@ -183,7 +183,7 @@ export const ZeladorCleaningMap: React.FC<ZeladorCleaningMapProps> = ({
                                   value={status.funcionario !== undefined ? status.funcionario : 'Gilberto Soutelo'}
                                   onChange={(e) => onUpdateZeladorStatus(task.id, { funcionario: e.target.value })}
                                   placeholder="Funcionário responsável..."
-                                  className="w-full p-1.5 bg-white border border-gray-200 focus:border-indigo-500 rounded-md text-xs font-medium outline-hidden"
+                                  className="w-full p-1.5 bg-white border border-gray-200 focus:border-[#134E2E] rounded-md text-xs font-medium outline-hidden"
                                 />
                               )}
                             </td>
@@ -198,7 +198,7 @@ export const ZeladorCleaningMap: React.FC<ZeladorCleaningMapProps> = ({
                                   value={status.comentario || ''}
                                   onChange={(e) => onUpdateZeladorStatus(task.id, { comentario: e.target.value })}
                                   placeholder="Observações ou motivo se pendente..."
-                                  className="w-full p-1.5 bg-white border border-gray-200 focus:border-indigo-500 rounded-md text-xs outline-hidden"
+                                  className="w-full p-1.5 bg-white border border-gray-200 focus:border-[#134E2E] rounded-md text-xs outline-hidden"
                                 />
                               )}
                             </td>

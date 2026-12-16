@@ -160,23 +160,23 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
     <div className="space-y-6">
       {/* Top Banner Alert for Pending / Scheduled Extraordinary Cleanings */}
       {pendingCount > 0 && (
-        <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="bg-[#FFFBEB] border border-[#FFC72C] p-4 rounded-xl shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-amber-100 text-amber-700 rounded-lg shrink-0">
-              <Bell size={20} className="animate-bounce" />
+            <div className="p-2 bg-[#FFC72C] text-[#0B331E] rounded-lg shrink-0">
+              <Bell size={20} />
             </div>
             <div>
-              <h4 className="font-bold text-sm text-amber-900">
+              <h4 className="font-bold text-sm text-[#0B331E]">
                 Atenção Gerente: Existem {pendingCount} Limpeza(s) Extraordinária(s) Agendada(s)
               </h4>
-              <p className="text-xs text-amber-800">
+              <p className="text-xs text-[#134E2E]">
                 Verifique as tarefas pendentes abaixo e assegure a sua realização com registo fotográfico obrigatório.
               </p>
             </div>
           </div>
           <button
             onClick={() => setFilterStatus('pending')}
-            className="text-xs font-bold px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition-colors shrink-0 flex items-center gap-1"
+            className="text-xs font-bold px-3 py-1.5 bg-[#134E2E] hover:bg-[#0B331E] text-[#FFC72C] rounded-lg transition-colors shrink-0 flex items-center gap-1"
           >
             <span>Ver Agendadas</span>
             <ArrowRight size={14} />
@@ -212,21 +212,21 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-teal-200 bg-teal-50/20 shadow-2xs">
+        <div className="bg-white p-4 rounded-2xl border border-[#134E2E]/20 bg-[#F3F8F5] shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase text-teal-800">Fotos de Evidência</span>
-            <Camera size={16} className="text-teal-700" />
+            <span className="text-[11px] font-bold uppercase text-[#134E2E]">Fotos de Evidência</span>
+            <Camera size={16} className="text-[#134E2E]" />
           </div>
-          <div className="text-2xl font-black text-teal-800 mt-1">{totalPhotosCount}</div>
-          <p className="text-[11px] text-teal-700 font-semibold mt-1">Evidências anexadas</p>
+          <div className="text-2xl font-black text-[#0B331E] mt-1 tabular-nums">{totalPhotosCount}</div>
+          <p className="text-[11px] text-[#134E2E] font-semibold mt-1">Evidências anexadas</p>
         </div>
       </div>
 
       {/* Action Header & Scheduling Form Toggle */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs">
         <div>
-          <h3 className="font-bold text-base text-gray-900 flex items-center gap-2">
-            <Sparkles size={18} className="text-teal-600" />
+          <h3 className="font-bold text-base text-[#0B331E] flex items-center gap-2">
+            <Sparkles size={18} className="text-[#134E2E]" />
             <span>Registo e Agendamento de Limpezas Extraordinárias</span>
           </h3>
           <p className="text-xs text-gray-500">
@@ -236,7 +236,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
         <button
           type="button"
           onClick={() => setIsFormOpen(!isFormOpen)}
-          className="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-bold text-xs flex items-center gap-2 shadow-xs transition-all active:scale-95 shrink-0"
+          className="px-4 py-2 bg-[#FFC72C] hover:bg-[#E5B01B] text-[#0B331E] rounded-xl font-bold text-xs flex items-center gap-2 shadow-xs transition-all active:scale-95 shrink-0"
         >
           {isFormOpen ? <X size={16} /> : <Plus size={16} />}
           <span>{isFormOpen ? 'Fechar Formulário' : 'Agendar / Nova Limpeza Extra'}</span>
@@ -247,12 +247,12 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
       {isFormOpen && (
         <form
           onSubmit={handleScheduleTask}
-          className="bg-white p-6 rounded-2xl border-2 border-teal-500/40 shadow-md space-y-4 animate-in fade-in zoom-in-95 duration-200"
+          className="bg-white p-6 rounded-2xl border-2 border-[#134E2E]/30 shadow-md space-y-4 animate-in fade-in zoom-in-95 duration-200"
         >
           <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Calendar size={18} className="text-teal-700" />
-              <h4 className="font-bold text-sm text-gray-900">
+              <Calendar size={18} className="text-[#134E2E]" />
+              <h4 className="font-bold text-sm text-[#0B331E]">
                 Nova Tarefa de Limpeza Extraordinária
               </h4>
             </div>
@@ -272,7 +272,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
                 required
                 value={formData.data}
                 onChange={(e) => setFormData({ ...formData, data: e.target.value })}
-                className="w-full p-2.5 bg-gray-50 border border-gray-300 focus:border-teal-500 rounded-xl text-xs font-semibold text-gray-800 outline-hidden"
+                className="w-full p-2.5 bg-gray-50 border border-gray-300 focus:border-[#134E2E] rounded-xl text-xs font-semibold text-gray-800 outline-hidden"
               />
             </div>
 
@@ -284,7 +284,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
               <select
                 value={formData.area}
                 onChange={(e) => setFormData({ ...formData, area: e.target.value })}
-                className="w-full p-2.5 bg-gray-50 border border-gray-300 focus:border-teal-500 rounded-xl text-xs font-semibold text-gray-800 outline-hidden"
+                className="w-full p-2.5 bg-gray-50 border border-gray-300 focus:border-[#134E2E] rounded-xl text-xs font-semibold text-gray-800 outline-hidden"
               >
                 {areas.map(a => (
                   <option key={a} value={a}>{a}</option>
@@ -299,7 +299,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
                   placeholder="Nome da nova área..."
                   value={formData.customArea}
                   onChange={(e) => setFormData({ ...formData, customArea: e.target.value })}
-                  className="mt-2 w-full p-2 bg-white border border-teal-500 rounded-lg text-xs font-medium outline-hidden"
+                  className="mt-2 w-full p-2 bg-white border border-[#134E2E] rounded-lg text-xs font-medium outline-hidden"
                 />
               )}
             </div>
@@ -312,7 +312,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
               <select
                 value={formData.assignedManager}
                 onChange={(e) => setFormData({ ...formData, assignedManager: e.target.value })}
-                className="w-full p-2.5 bg-gray-50 border border-gray-300 focus:border-teal-500 rounded-xl text-xs font-semibold text-gray-800 outline-hidden"
+                className="w-full p-2.5 bg-gray-50 border border-gray-300 focus:border-[#134E2E] rounded-xl text-xs font-semibold text-gray-800 outline-hidden"
               >
                 <option value="">-- Qualquer Gerente / Não Atribuído --</option>
                 {eligibleManagers.map(emp => (
@@ -334,7 +334,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
                 placeholder="Ex: Lavagem profunda do chão da cozinha..."
                 value={formData.tarefa}
                 onChange={(e) => setFormData({ ...formData, tarefa: e.target.value })}
-                className="w-full p-2.5 bg-gray-50 border border-gray-300 focus:border-teal-500 rounded-xl text-xs font-semibold text-gray-800 outline-hidden"
+                className="w-full p-2.5 bg-gray-50 border border-gray-300 focus:border-[#134E2E] rounded-xl text-xs font-semibold text-gray-800 outline-hidden"
               />
             </div>
           </div>
@@ -342,7 +342,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
           {/* Form Actions */}
           <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[11px] text-gray-500 flex items-center gap-1">
-              <AlertCircle size={14} className="text-teal-600" />
+              <AlertCircle size={14} className="text-[#134E2E]" />
               Ao agendar, é emitido um alerta para verificação pelo gerente de turno.
             </p>
             <div className="flex items-center gap-2">
@@ -355,7 +355,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold rounded-xl shadow-xs transition-all active:scale-95 flex items-center gap-1.5"
+                className="px-5 py-2.5 bg-[#134E2E] hover:bg-[#0B331E] text-[#FFC72C] text-xs font-bold rounded-xl shadow-xs transition-all active:scale-95 flex items-center gap-1.5"
               >
                 <Calendar size={14} />
                 <span>Agendar Limpeza Extraordinária</span>
@@ -419,7 +419,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
             placeholder="Pesquisar tarefa, área ou gerente..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-gray-50 border border-gray-200 focus:border-teal-500 rounded-xl text-xs outline-hidden"
+            className="w-full pl-9 pr-3 py-1.5 bg-gray-50 border border-gray-200 focus:border-[#134E2E] rounded-xl text-xs outline-hidden"
           />
         </div>
       </div>
@@ -428,7 +428,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
       <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-gray-100/70 text-gray-600 font-bold uppercase tracking-wider border-b border-gray-200">
+            <thead className="bg-[#134E2E] text-white font-bold uppercase tracking-wider border-b-2 border-[#FFC72C]">
               <tr>
                 <th className="p-3.5 w-14 text-center">Pisco</th>
                 <th className="p-3.5 w-28">Data</th>
@@ -458,7 +458,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
                   return (
                     <tr
                       key={task.id}
-                      className={`hover:bg-gray-50/80 transition-colors ${
+                      className={`hover:bg-[#F3F8F5]/60 transition-colors ${
                         task.completed ? 'bg-emerald-50/20' : isOverdue ? 'bg-red-50/20' : ''
                       }`}
                     >
@@ -470,7 +470,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
                           className={`w-6 h-6 rounded-lg mx-auto flex items-center justify-center transition-all border ${
                             task.completed
                               ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs hover:bg-emerald-700'
-                              : 'border-gray-300 bg-white hover:border-teal-600 hover:bg-teal-50'
+                              : 'border-gray-300 bg-white hover:border-[#134E2E] hover:bg-[#F3F8F5]'
                           } cursor-pointer active:scale-95`}
                           title={
                             task.completed
@@ -486,12 +486,12 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
                       <td className="p-3">
                         <div className="flex flex-col">
                           <span className={`font-bold text-xs ${
-                            isOverdue ? 'text-red-600 font-black' : isToday ? 'text-teal-700 font-black' : 'text-gray-800'
+                            isOverdue ? 'text-red-600 font-black' : isToday ? 'text-[#134E2E] font-black' : 'text-gray-800'
                           }`}>
                             {task.data}
                           </span>
                           {isToday && (
-                            <span className="text-[10px] font-bold text-teal-600 uppercase">Hoje</span>
+                            <span className="text-[10px] font-bold text-[#134E2E] uppercase">Hoje</span>
                           )}
                           {isOverdue && (
                             <span className="text-[10px] font-bold text-red-500 uppercase">Em atraso</span>
@@ -526,7 +526,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
                       <td className="p-3">
                         {task.assignedManager ? (
                           <div className="flex items-center gap-1 text-xs font-semibold text-gray-800">
-                            <User size={13} className="text-teal-600" />
+                            <User size={13} className="text-[#134E2E]" />
                             <span>{task.assignedManager}</span>
                           </div>
                         ) : (
@@ -550,9 +550,9 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
                                   title: task.tarefa,
                                   subtitle: `${task.area} • Data: ${task.data} • Responsável: ${task.completedBy || 'Gerente'}`
                                 })}
-                                className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 px-2 py-0.5 rounded-md border border-teal-200 transition-colors w-fit"
+                                className="inline-flex items-center gap-1 text-[10px] font-bold text-[#134E2E] bg-[#F3F8F5] hover:bg-[#FFFBEB] px-2 py-0.5 rounded-md border border-[#134E2E]/20 transition-colors w-fit"
                               >
-                                <Camera size={11} className="text-teal-700" />
+                                <Camera size={11} className="text-[#134E2E]" />
                                 <span>{task.photos.length} Evidência(s)</span>
                               </button>
                             )}
@@ -619,7 +619,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
               </div>
               <div className="flex justify-between items-center text-gray-700">
                 <span className="font-bold">Data Prevista:</span>
-                <span className="font-bold text-teal-700">{scheduledAlertTask.data}</span>
+                <span className="font-bold text-[#134E2E]">{scheduledAlertTask.data}</span>
               </div>
               <div className="flex justify-between items-center text-gray-700">
                 <span className="font-bold">Área:</span>
@@ -640,7 +640,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
             <button
               type="button"
               onClick={() => setScheduledAlertTask(null)}
-              className="w-full py-3 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-bold text-xs shadow-md transition-all active:scale-98 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-[#134E2E] hover:bg-[#0B331E] text-[#FFC72C] rounded-xl font-bold text-xs shadow-md transition-all active:scale-98 flex items-center justify-center gap-2"
             >
               <CheckCircle2 size={16} />
               <span>Entendido / Verificar Limpezas Extraordinárias</span>
@@ -698,7 +698,7 @@ export const ExtraordinaryCleaningTab: React.FC<ExtraordinaryCleaningTabProps> =
             </div>
             <div className="p-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between text-xs text-gray-600">
               <span className="font-medium flex items-center gap-1">
-                <Camera size={14} className="text-teal-700" />
+                <Camera size={14} className="text-[#134E2E]" />
                 Evidência de Limpeza Extraordinária
               </span>
               <button

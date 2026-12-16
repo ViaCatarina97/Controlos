@@ -1,10 +1,9 @@
 {
-  "projectId": "gen-lang-client-0960499326",
-  "appId": "1:28008917675:web:ef6bd8c6a3517a3d6365ee",
-  "apiKey": "AIzaSyDy77Tv_DSYluutyuHh5CqsejoC9takp94",
-  "authDomain": "gen-lang-client-0960499326.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-3b572120-1507-4607-9365-d61746a6a5ec",
-  "storageBucket": "gen-lang-client-0960499326.firebasestorage.app",
-  "messagingSenderId": "28008917675",
-  "measurementId": ""
+  "apiKey": "AIzaSyByN-66czSAqrAT6w_2UgK_o4qfgw_t7MA",
+  "authDomain": "gestao-loja28.firebaseapp.com",
+  "projectId": "gestao-loja28",
+  "storageBucket": "gestao-loja28.firebasestorage.app",
+  "messagingSenderId": "701377989524",
+  "appId": "1:701377989524:web:d33ac461ad1acb150c5d81",
+  "firestoreDatabaseId": "(default)"
 }

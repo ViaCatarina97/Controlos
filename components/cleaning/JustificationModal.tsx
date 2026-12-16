@@ -65,14 +65,14 @@ export const JustificationModal: React.FC<JustificationModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 animate-fade-in">
       <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-gray-100 flex flex-col">
         {/* Header */}
-        <div className="px-6 py-4 bg-amber-500 text-white flex justify-between items-center">
+        <div className="px-6 py-4 bg-[#FFC72C] border-b-4 border-[#134E2E] text-[#0B331E] flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <AlertCircle size={22} className="text-amber-100" />
+            <AlertCircle size={22} className="text-[#0B331E]" />
             <h3 className="font-bold text-base tracking-tight">Justificar Tarefa Não Realizada</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-amber-600 rounded-lg transition-colors text-white"
+            className="p-1 hover:bg-[#E5B01B] rounded-lg transition-colors text-[#0B331E]"
           >
             <X size={20} />
           </button>
@@ -85,7 +85,7 @@ export const JustificationModal: React.FC<JustificationModalProps> = ({
               <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
                 {dayLabel || task.day} • {shiftLabel || task.shift}
               </span>
-              <span className="px-2 py-0.5 bg-teal-50 text-teal-700 text-xs font-semibold rounded-md border border-teal-200">
+              <span className="px-2 py-0.5 bg-[#F3F8F5] text-[#134E2E] text-xs font-semibold rounded-md border border-[#134E2E]/20">
                 {task.area}
               </span>
             </div>

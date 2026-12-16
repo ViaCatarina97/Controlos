@@ -93,8 +93,8 @@ export const Criteria: React.FC<CriteriaProps> = ({ staffingTable, setStaffingTa
       {/* Header Controls */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-            <Sliders className="text-blue-600 animate-pulse" />
+          <h2 className="text-2xl font-bold text-[#0B331E] flex items-center gap-2">
+            <Sliders className="text-[#134E2E]" />
             Configuração de Postos & Staffing
           </h2>
           <p className="text-gray-500 mt-1 text-sm">
@@ -104,7 +104,7 @@ export const Criteria: React.FC<CriteriaProps> = ({ staffingTable, setStaffingTa
 
         <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
           {hasChanges && (
-            <div className="hidden md:flex items-center gap-1.5 text-xs text-amber-600 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-250 animate-pulse">
+            <div className="hidden md:flex items-center gap-1.5 text-xs text-[#78350F] bg-[#FFFBEB] px-2.5 py-1.5 rounded-lg border border-[#FFC72C]">
               <AlertCircle size={14} />
               <span>Alterações pendentes</span>
             </div>
@@ -122,7 +122,7 @@ export const Criteria: React.FC<CriteriaProps> = ({ staffingTable, setStaffingTa
                 </button>
                 <button 
                   onClick={handleSave} 
-                  className="flex items-center justify-center gap-1.5 px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow-md transition-all font-bold text-sm cursor-pointer active:scale-95 animate-bounce"
+                  className="flex items-center justify-center gap-1.5 px-6 py-2 bg-[#134E2E] hover:bg-[#0B331E] text-[#FFC72C] rounded-lg shadow-md transition-all font-bold text-sm cursor-pointer active:scale-95"
                   title="Gravar configurações no servidor e base de dados"
                 >
                   <Save size={16} /> Gravar Postos
@@ -157,7 +157,7 @@ export const Criteria: React.FC<CriteriaProps> = ({ staffingTable, setStaffingTa
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex-1 flex flex-col">
         <div className="overflow-auto custom-scrollbar flex-1">
           <table className="w-full text-sm text-left">
-            <thead className="bg-[#5a7d36] text-white sticky top-0 z-10 shadow-sm">
+            <thead className="bg-[#134E2E] text-white sticky top-0 z-10 shadow-sm border-b-2 border-[#FFC72C]">
               <tr>
                 <th className="px-6 py-4 font-semibold w-1/5 border-r border-white/10 text-center">Venda Mínima (€)</th>
                 <th className="px-6 py-4 font-semibold w-1/5 border-r border-white/10 text-center">Venda Máxima (€)</th>
@@ -193,12 +193,12 @@ export const Criteria: React.FC<CriteriaProps> = ({ staffingTable, setStaffingTa
                   </td>
 
                   {/* Staff Count */}
-                  <td className="px-6 py-3 bg-green-50/10 border-r border-gray-100 text-center">
+                  <td className="px-6 py-3 bg-[#F3F8F5] border-r border-gray-100 text-center">
                     <input 
                       type="number" 
                       value={row.staffCount} 
                       onChange={(e) => handleRowChange(row.id, 'staffCount', parseInt(e.target.value) || 0)}
-                      className="w-20 p-2 border border-green-200 rounded-lg text-center font-extrabold text-[#5a7d36] focus:border-green-500 focus:ring-1 focus:ring-green-500/50 outline-none mx-auto bg-green-50/25 transition-all shadow-sm"
+                      className="w-20 p-2 border border-[#134E2E]/25 rounded-lg text-center font-extrabold text-[#134E2E] focus:border-[#134E2E] focus:ring-1 focus:ring-[#134E2E]/50 outline-none mx-auto bg-white transition-all shadow-sm"
                     />
                   </td>
 
