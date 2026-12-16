@@ -37,8 +37,6 @@ import {
   AlertTriangle,
   Clock,
   RefreshCw,
-  Moon,
-  Sun,
   Target,
   ShieldCheck,
 } from 'lucide-react';
@@ -63,8 +61,6 @@ interface ModuleSelectorProps {
   employees?: Employee[];
   schedules?: DailySchedule[];
   history?: HistoryEntry[];
-  darkMode?: boolean;
-  onToggleDarkMode?: () => void;
 }
 
 const HAVI_CODE_MAP: Record<string, string> = {
@@ -122,8 +118,6 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
   employees = [],
   schedules = [],
   history = [],
-  darkMode = false,
-  onToggleDarkMode,
 }) => {
   const now = new Date();
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
@@ -319,23 +313,27 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[#F6F9F7] flex flex-col">
       {/* Top Executive Bar */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-8 h-16 flex justify-between items-center">
+      <header className="sticky top-0 z-30 bg-[#134E2E] border-b-4 border-[#FFC72C] text-white px-4 sm:px-8 h-16 flex justify-between items-center shadow-md">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black text-lg flex items-center justify-center shadow-sm shrink-0">
-            M
+          <div className="w-10 h-10 rounded-xl bg-white p-0.5 flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+            <img
+              src="/assets/aistudio/image_fd9e65f5.png"
+              alt="McDonald's"
+              className="w-full h-full object-contain scale-110"
+            />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-extrabold text-slate-900 truncate">
+              <h1 className="text-base sm:text-lg font-extrabold text-white truncate">
                 {restaurant.restaurantName}
               </h1>
-              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+              <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0B331E]/70 text-[#FFC72C] border border-[#FFC72C]/30">
                 {restaurant.restaurantType}
               </span>
             </div>
-            <p className="text-xs text-slate-500 capitalize truncate">{formattedToday}</p>
+            <p className="text-xs text-emerald-100/80 capitalize truncate">{formattedToday}</p>
           </div>
         </div>
 
@@ -343,37 +341,26 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
           {todayEventsCount > 0 && onOpenTodayReminders && (
             <button
               onClick={onOpenTodayReminders}
-              className="flex items-center gap-1.5 text-amber-900 bg-amber-100/80 border border-amber-300 hover:bg-amber-200/70 transition-colors px-3 py-2 rounded-xl text-xs font-bold cursor-pointer"
+              className="flex items-center gap-1.5 text-[#0B331E] bg-[#FFC72C] border border-[#E5B01B] hover:bg-[#E5B01B] transition-colors px-3 py-2 rounded-xl text-xs font-black cursor-pointer shadow-sm"
               title="Ver lembretes de hoje"
             >
-              <Bell size={15} className="text-amber-700" />
+              <Bell size={15} className="text-[#0B331E]" />
               <span className="hidden sm:inline">
                 {todayEventsCount} {todayEventsCount === 1 ? 'Evento hoje' : 'Eventos hoje'}
               </span>
               <span className="sm:hidden">{todayEventsCount}</span>
             </button>
           )}
-          {onToggleDarkMode && (
-            <button
-              type="button"
-              onClick={onToggleDarkMode}
-              className="flex items-center gap-1.5 text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition-colors px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"
-              title={darkMode ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
-            >
-              {darkMode ? <Sun size={15} className="text-amber-500" /> : <Moon size={15} />}
-              <span className="hidden md:inline">{darkMode ? 'Claro' : 'Escuro'}</span>
-            </button>
-          )}
           <button
             onClick={onSettingsClick}
-            className="flex items-center gap-2 text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition-colors px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+            className="flex items-center gap-2 text-white bg-[#0B331E]/60 hover:bg-[#1D6B42] hover:text-[#FFC72C] border border-[#1A5D38] transition-colors px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
           >
             <Settings size={16} />
             <span className="hidden sm:inline">Equipa ({employees.length})</span>
           </button>
           <button
             onClick={onLogout}
-            className="flex items-center gap-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+            className="flex items-center gap-1.5 text-emerald-100/90 hover:text-white hover:bg-red-600/80 transition-colors px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"
           >
             <LogOut size={16} />
             <span className="hidden sm:inline">Sair</span>
@@ -386,16 +373,17 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
         {/* Intro Heading */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-amber-600">
+            <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#134E2E] inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#FFC72C]" />
               Torre de Controlo da Unidade
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B331E] tracking-tight mt-0.5">
               Visão Executiva &amp; Módulos para Menu Principal
             </h2>
           </div>
           {loadingKpis && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-              <RefreshCw size={13} className="animate-spin" /> A atualizar indicadores...
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#134E2E]/70 font-medium">
+              <RefreshCw size={13} className="animate-spin text-[#134E2E]" /> A atualizar indicadores...
             </span>
           )}
         </div>
@@ -403,7 +391,7 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
         {/* 6 Core Modules Grid (Clean Unified Design Language) */}
         <section>
           <div className="flex items-center justify-between mb-3.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#134E2E]/70">
               Módulos Operacionais &amp; Financeiros
             </h3>
           </div>
@@ -493,29 +481,29 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                   key={card.key}
                   type="button"
                   onClick={() => onSelectModule(card.key)}
-                  className="group bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-lg hover:border-slate-300 transition-all duration-200 text-left flex flex-col justify-between min-h-[210px]"
+                  className="group bg-white rounded-2xl p-6 border border-[#134E2E]/15 shadow-sm hover:shadow-lg hover:border-[#134E2E]/50 transition-all duration-200 text-left flex flex-col justify-between min-h-[210px]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3 mb-4">
                       <div
-                        className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${card.accent} group-hover:bg-amber-400 group-hover:text-slate-950`}
+                        className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${card.accent} group-hover:bg-[#FFC72C] group-hover:text-[#0B331E]`}
                       >
                         <Icon size={24} />
                       </div>
-                      <span className="p-2 rounded-full text-slate-300 group-hover:text-slate-900 group-hover:bg-slate-100 transition-colors">
+                      <span className="p-2 rounded-full text-[#134E2E]/30 group-hover:text-[#0B331E] group-hover:bg-[#FFC72C]/30 transition-colors">
                         <ArrowUpRight size={18} />
                       </span>
                     </div>
-                    <h4 className="text-lg font-extrabold text-slate-900 tracking-tight mb-1.5">
+                    <h4 className="text-lg font-extrabold text-[#0B331E] tracking-tight mb-1.5">
                       {card.title}
                     </h4>
                     <p className="text-xs text-slate-500 leading-relaxed">{card.desc}</p>
                   </div>
 
-                  <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700">
+                  <div className="mt-5 pt-3.5 border-t border-[#134E2E]/10 flex items-center justify-between text-xs font-semibold text-slate-700">
                     <span className="tabular-nums truncate">{card.meta}</span>
-                    <span className="inline-flex items-center gap-1 text-slate-900 font-bold group-hover:translate-x-0.5 transition-transform shrink-0">
-                      Aceder <ArrowRight size={14} />
+                    <span className="inline-flex items-center gap-1 text-[#134E2E] font-extrabold group-hover:translate-x-0.5 transition-transform shrink-0">
+                      Aceder <ArrowRight size={14} className="text-[#E5B01B]" />
                     </span>
                   </div>
                 </button>
@@ -524,7 +512,7 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
           </div>
         </section>
 
-        <footer className="pt-4 pb-6 text-center text-xs text-slate-400">
+        <footer className="pt-4 pb-6 text-center text-xs text-[#134E2E]/60 font-medium">
           Controlos de Gestão v4.0 • Plataforma Operacional &amp; Financeira Unificada
         </footer>
       </main>

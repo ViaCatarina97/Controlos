@@ -1,8 +1,9 @@
 
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { DeliveryRecord, CreditNoteRecord, Employee, MonthlyOperationalData, OtherSupplierEntry } from '../types';
 import { getMonthlyOps, saveMonthlyOps } from '../services/firebaseService';
-import { Printer, Calendar, Plus, Trash2, FileSpreadsheet, Lock, Unlock, Check, AlertTriangle, BarChart3, ChevronLeft, ChevronRight } from 'lucide-react';
+import { parseOperationsReportFile } from '../utils/operationsReportParser';
+import { Printer, Calendar, Plus, Trash2, FileSpreadsheet, Lock, Unlock, Check, AlertTriangle, BarChart3, ChevronLeft, ChevronRight, Upload, Loader2, CheckCircle2, X } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
 interface BillingSummaryProps {
@@ -74,6 +75,13 @@ export const BillingSummary: React.FC<BillingSummaryProps> = ({ deliveries, cred
     month: selectedMonth,
     ...DEFAULT_MONTHLY_DATA
   });
+
+  const reportFileInputRef = useRef<HTMLInputElement>(null);
+  const [isImportingReport, setIsImportingReport] = useState(false);
+  const [reportImportStatus, setReportImportStatus] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     const loadMonthlyData = async () => {
@@ -179,6 +187,64 @@ export const BillingSummary: React.FC<BillingSummaryProps> = ({ deliveries, cred
 
   const handleUpdateMonthlyField = (field: keyof Omit<MonthlyOperationalData, 'month' | 'otherSuppliers'>, value: number) => {
     saveToStore({ ...monthlyData, [field]: value });
+  };
+
+  const handleImportOperationsReport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (monthlyData.isFinalized) {
+      setReportImportStatus({
+        type: 'error',
+        message: 'Este mês está fechado. Reabra o mês antes de importar um relatório.',
+      });
+      return;
+    }
+
+    setIsImportingReport(true);
+    setReportImportStatus(null);
+    try {
+      const parsed = await parseOperationsReportFile(file);
+      if (parsed.extractedCount === 0) {
+        throw new Error(
+          'Não foram encontrados os campos do Relatório de Operações (Vendas Liquidas Produto / Custo Food / Paper) neste ficheiro.'
+        );
+      }
+
+      const updated: MonthlyOperationalData = {
+        ...monthlyData,
+        vendasMes: parsed.vendasMes ?? monthlyData.vendasMes,
+        invInicialComida: parsed.invInicialComida ?? monthlyData.invInicialComida,
+        perdasComida: parsed.perdasComida ?? monthlyData.perdasComida,
+        refeicoesComida: parsed.refeicoesComida ?? monthlyData.refeicoesComida,
+        promoComida: parsed.promoComida ?? monthlyData.promoComida,
+        invFinalComida: parsed.invFinalComida ?? monthlyData.invFinalComida,
+        invInicialPapel: parsed.invInicialPapel ?? monthlyData.invInicialPapel,
+        perdasPapel: parsed.perdasPapel ?? monthlyData.perdasPapel,
+        refeicoesPapel: parsed.refeicoesPapel ?? monthlyData.refeicoesPapel,
+        promoPapel: parsed.promoPapel ?? monthlyData.promoPapel,
+        invFinalPapel: parsed.invFinalPapel ?? monthlyData.invFinalPapel,
+        // Inv. Inicial OPS e Inv. Final OPS mantêm-se editáveis manualmente
+        invInicialOps: monthlyData.invInicialOps,
+        invFinalOps: monthlyData.invFinalOps,
+      };
+
+      await saveToStore(updated);
+
+      const periodInfo = parsed.reportPeriod ? ` · Período do relatório: ${parsed.reportPeriod}` : '';
+      setReportImportStatus({
+        type: 'success',
+        message: `Relatório "${file.name}" importado com sucesso (${parsed.extractedCount}/11 campos preenchidos${periodInfo}). Inv. Inicial OPS e Inv. Final OPS mantêm-se para edição manual.`,
+      });
+    } catch (err: any) {
+      setReportImportStatus({
+        type: 'error',
+        message: err?.message || 'Não foi possível ler o ficheiro selecionado.',
+      });
+    } finally {
+      setIsImportingReport(false);
+    }
   };
 
   const handleAddOtherSupplier = () => {
@@ -1157,6 +1223,13 @@ export const BillingSummary: React.FC<BillingSummaryProps> = ({ deliveries, cred
 
         {/* Resumo Mês & Apuramento P&L */}
         <div className="print:break-inside-avoid rounded-xl border border-slate-200 overflow-hidden">
+          <input
+            ref={reportFileInputRef}
+            type="file"
+            accept=".pdf,.xlsx,.xls,.csv"
+            onChange={handleImportOperationsReport}
+            className="hidden"
+          />
           <div className="bg-slate-900 text-white px-4 py-3 flex flex-wrap justify-between items-center gap-3">
             <div className="flex items-center gap-3">
               <span className="font-bold text-xs uppercase tracking-wider">
@@ -1168,7 +1241,25 @@ export const BillingSummary: React.FC<BillingSummaryProps> = ({ deliveries, cred
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2 print:hidden">
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
+              <button
+                type="button"
+                onClick={() => reportFileInputRef.current?.click()}
+                disabled={monthlyData.isFinalized || isImportingReport}
+                title={
+                  monthlyData.isFinalized
+                    ? 'Reabra o mês para importar o Relatório de Operações'
+                    : 'Carregar Relatório de Operações (PDF ou Excel)'
+                }
+                className="bg-[#FFC72C] hover:bg-[#E5B01B] disabled:opacity-50 text-[#0B331E] text-xs font-black px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer disabled:cursor-not-allowed shadow-sm"
+              >
+                {isImportingReport ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Upload size={14} />
+                )}
+                <span>{isImportingReport ? 'A ler relatório...' : 'Carregar PDF / Excel'}</span>
+              </button>
               <button
                 onClick={handleExportMonthlySummaryToExcel}
                 title="Exportar para Excel"
@@ -1201,6 +1292,33 @@ export const BillingSummary: React.FC<BillingSummaryProps> = ({ deliveries, cred
               </button>
             </div>
           </div>
+
+          {reportImportStatus && (
+            <div
+              className={`px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-3 border-b print:hidden ${
+                reportImportStatus.type === 'success'
+                  ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                  : 'bg-rose-50 text-rose-800 border-rose-200'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                {reportImportStatus.type === 'success' ? (
+                  <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertTriangle size={15} className="text-rose-600 shrink-0" />
+                )}
+                <span>{reportImportStatus.message}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReportImportStatus(null)}
+                className="p-1 rounded-lg hover:bg-black/5 shrink-0 cursor-pointer"
+                title="Fechar aviso"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
 
           {/* Highlighted Ratio Cards Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 border-b border-slate-200">

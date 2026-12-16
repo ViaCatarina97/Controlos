@@ -90,8 +90,6 @@ import {
   Sparkles,
   PanelLeftClose,
   PanelLeftOpen,
-  Sun,
-  Moon,
   Target,
   ShieldCheck,
 } from 'lucide-react';
@@ -156,24 +154,15 @@ const App: React.FC = () => {
   const [isGlobalSettingsOpen, setIsGlobalSettingsOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('app_theme_mode') === 'dark';
-    } catch {
-      return false;
-    }
-  });
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
+    document.documentElement.classList.remove('dark');
     try {
-      localStorage.setItem('app_theme_mode', darkMode ? 'dark' : 'light');
+      localStorage.removeItem('app_theme_mode');
     } catch {
       // ignore storage errors
     }
-  }, [darkMode]);
-
-  const toggleDarkMode = () => setDarkMode(prev => !prev);
+  }, []);
   const [isLoaded, setIsLoaded] = useState(false);
   const [lastSync, setLastSync] = useState<string>(new Date().toLocaleTimeString('pt-PT'));
 
@@ -932,12 +921,16 @@ const App: React.FC = () => {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4">
-        <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 font-black text-xl flex items-center justify-center mb-4">
-          M
+      <div className="min-h-screen bg-[#0B331E] flex flex-col items-center justify-center p-4">
+        <div className="w-14 h-14 rounded-2xl bg-white p-0.5 flex items-center justify-center mb-4 shadow-lg overflow-hidden">
+          <img
+            src="/assets/aistudio/image_fd9e65f5.png"
+            alt="McDonald's"
+            className="w-full h-full object-contain scale-110"
+          />
         </div>
-        <Loader2 className="h-6 w-6 text-amber-400 animate-spin mb-3" />
-        <p className="text-slate-400 text-xs font-semibold tracking-wider">
+        <Loader2 className="h-6 w-6 text-[#FFC72C] animate-spin mb-3" />
+        <p className="text-emerald-100/80 text-xs font-semibold tracking-wider">
           A verificar a sessão...
         </p>
       </div>
@@ -957,12 +950,16 @@ const App: React.FC = () => {
   if (!activeRestaurant) {
     if (!storesLoaded) {
       return (
-        <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 font-black text-xl flex items-center justify-center mb-4">
-            M
+        <div className="min-h-screen bg-[#0B331E] flex flex-col items-center justify-center p-4">
+          <div className="w-14 h-14 rounded-2xl bg-white p-0.5 flex items-center justify-center mb-4 shadow-lg overflow-hidden">
+            <img
+              src="/assets/aistudio/image_fd9e65f5.png"
+              alt="McDonald's"
+              className="w-full h-full object-contain scale-110"
+            />
           </div>
-          <Loader2 className="h-6 w-6 text-amber-400 animate-spin mb-3" />
-          <p className="text-slate-400 text-xs font-semibold tracking-wider">
+          <Loader2 className="h-6 w-6 text-[#FFC72C] animate-spin mb-3" />
+          <p className="text-emerald-100/80 text-xs font-semibold tracking-wider">
             A ligar à base de dados da unidade...
           </p>
         </div>
@@ -1000,8 +997,6 @@ const App: React.FC = () => {
           employees={currentEmployees}
           schedules={savedSchedules}
           history={historyEntries}
-          darkMode={darkMode}
-          onToggleDarkMode={toggleDarkMode}
         />
         <TodayReminderModal
           isOpen={showTodayReminderPopup}
@@ -1071,12 +1066,12 @@ const App: React.FC = () => {
     if (!isAdminAuthorized) {
       return (
         <div className="min-h-[65vh] flex items-center justify-center animate-fade-in p-4">
-          <div className="bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-slate-200 max-w-md w-full text-center space-y-5">
-            <div className="inline-flex p-4 bg-amber-50 text-amber-700 rounded-2xl border border-amber-200">
+          <div className="bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-[#134E2E]/15 max-w-md w-full text-center space-y-5">
+            <div className="inline-flex p-4 bg-[#FFFBEB] text-[#0B331E] rounded-2xl border border-[#FFC72C]">
               <Lock size={34} strokeWidth={2.2} />
             </div>
             <div>
-              <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="text-xl font-extrabold text-[#0B331E] tracking-tight">
                 Área Reservada à Gerência
               </h2>
               <p className="text-xs text-slate-500 mt-1">
@@ -1087,7 +1082,7 @@ const App: React.FC = () => {
             <form onSubmit={handleUnlockAdmin} className="space-y-3.5 pt-2">
               <div className="relative">
                 <KeyRound
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-[#134E2E]/60"
                   size={17}
                 />
                 <input
@@ -1095,10 +1090,10 @@ const App: React.FC = () => {
                   placeholder="Palavra-passe de gestão..."
                   value={lockPassword}
                   onChange={e => setLockPassword(e.target.value)}
-                  className={`w-full pl-11 pr-4 py-3.5 bg-slate-50 border rounded-xl outline-none transition-all text-sm font-semibold ${
+                  className={`w-full pl-11 pr-4 py-3.5 bg-[#F6F9F7] border rounded-xl outline-none transition-all text-sm font-semibold ${
                     lockError
                       ? 'border-rose-400 focus:ring-2 focus:ring-rose-200'
-                      : 'border-slate-200 focus:bg-white focus:border-slate-900'
+                      : 'border-slate-200 focus:bg-white focus:border-[#134E2E]'
                   }`}
                   autoFocus
                 />
@@ -1110,7 +1105,7 @@ const App: React.FC = () => {
               )}
               <button
                 type="submit"
-                className="w-full bg-slate-900 text-white font-bold py-3.5 rounded-xl hover:bg-slate-800 transition-all shadow-md text-xs uppercase tracking-wider"
+                className="w-full bg-[#FFC72C] text-[#0B331E] font-black py-3.5 rounded-xl hover:bg-[#E5B01B] transition-all shadow-md text-xs uppercase tracking-wider"
               >
                 Desbloquear Acesso
               </button>
@@ -1126,14 +1121,14 @@ const App: React.FC = () => {
     <>
       <button
         onClick={() => handleModuleSelect(null)}
-        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-300 bg-slate-800/70 hover:bg-slate-800 hover:text-white mb-5 border border-slate-700/80 text-xs font-semibold transition-colors"
+        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-emerald-100 bg-[#134E2E]/80 hover:bg-[#134E2E] hover:text-white mb-5 border border-[#1A5D38] text-xs font-semibold transition-colors"
       >
-        <ArrowLeft size={16} className="shrink-0 text-amber-400" />
+        <ArrowLeft size={16} className="shrink-0 text-[#FFC72C]" />
         {expanded && <span className="truncate">Torre de Controlo</span>}
       </button>
 
       {expanded && (
-        <div className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-200/60">
           Secções do Módulo
         </div>
       )}
@@ -1150,11 +1145,11 @@ const App: React.FC = () => {
             }}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all ${
               active
-                ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
-                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                ? 'bg-[#FFC72C] text-[#0B331E] font-bold shadow-sm'
+                : 'text-emerald-100/85 hover:bg-[#134E2E] hover:text-white'
             }`}
           >
-            <Icon size={18} className={`shrink-0 ${active ? 'text-slate-950' : 'text-slate-400'}`} />
+            <Icon size={18} className={`shrink-0 ${active ? 'text-[#0B331E]' : 'text-emerald-200/75'}`} />
             {expanded && <span className="truncate">{tab.label}</span>}
           </button>
         );
@@ -1163,53 +1158,44 @@ const App: React.FC = () => {
   );
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden print:h-auto print:overflow-visible">
+    <div className="flex h-screen bg-[#F6F9F7] overflow-hidden print:h-auto print:overflow-visible">
       {/* DESKTOP SIDEBAR (Hidden below lg so mobile phones get 100% full width!) */}
       <aside
         className={`hidden lg:flex ${
           sidebarOpen ? 'w-64' : 'w-20'
-        } bg-slate-900 text-white transition-all duration-200 flex-col border-r border-slate-800 shrink-0 z-20 print:hidden`}
+        } bg-[#0B331E] text-white transition-all duration-200 flex-col border-r border-[#1A5D38] shrink-0 z-20 print:hidden`}
       >
-        <div className="px-4 flex items-center gap-3 border-b border-slate-800 h-16">
-          <div className="w-9 h-9 bg-amber-400 text-slate-950 font-black rounded-xl flex items-center justify-center shrink-0 text-base">
-            M
+        <div className="px-4 flex items-center gap-3 bg-[#134E2E] border-b-2 border-[#FFC72C] h-16">
+          <div className="w-9 h-9 bg-white rounded-xl p-0.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+            <img
+              src="/assets/aistudio/image_fd9e65f5.png"
+              alt="McDonald's"
+              className="w-full h-full object-contain scale-110"
+            />
           </div>
           {sidebarOpen && (
             <div className="overflow-hidden">
               <h1 className="font-bold text-sm tracking-tight text-white truncate">
                 {activeRestaurant.restaurantName}
               </h1>
-              <p className="text-[11px] text-slate-400 truncate">Controlos de Gestão</p>
+              <p className="text-[11px] font-semibold text-[#FFC72C] truncate">Controlos de Gestão</p>
             </div>
           )}
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">{renderSidebarLinks(sidebarOpen)}</nav>
 
-        <div className="p-3 border-t border-slate-800 space-y-1">
-          <button
-            type="button"
-            onClick={toggleDarkMode}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-amber-300 hover:bg-slate-800/80 transition-colors cursor-pointer"
-            title={darkMode ? 'Mudar para Modo Claro' : 'Mudar para Modo Escuro'}
-          >
-            {darkMode ? (
-              <Sun size={17} className="shrink-0 text-amber-400" />
-            ) : (
-              <Moon size={17} className="shrink-0 text-slate-400" />
-            )}
-            {sidebarOpen && <span>{darkMode ? 'Modo Claro' : 'Modo Escuro'}</span>}
-          </button>
+        <div className="p-3 border-t border-[#1A5D38] space-y-1">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-emerald-100/75 hover:text-rose-300 hover:bg-[#134E2E] transition-colors cursor-pointer"
           >
             <LogOut size={17} className="shrink-0" />
             {sidebarOpen && <span>Terminar Sessão</span>}
           </button>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="w-full flex items-center justify-center py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center py-2 rounded-xl text-emerald-200/70 hover:text-[#FFC72C] hover:bg-[#134E2E] transition-colors cursor-pointer"
             title={sidebarOpen ? 'Recolher barra lateral' : 'Expandir barra lateral'}
           >
             {sidebarOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}
@@ -1220,22 +1206,26 @@ const App: React.FC = () => {
       {/* MOBILE SLIDE-OVER DRAWER (< lg) */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden print:hidden">
-          <div className="w-72 max-w-[85vw] bg-slate-900 text-white h-full flex flex-col justify-between shadow-2xl animate-fade-in">
-            <div className="px-4 h-16 flex items-center justify-between border-b border-slate-800">
+          <div className="w-72 max-w-[85vw] bg-[#0B331E] text-white h-full flex flex-col justify-between shadow-2xl animate-fade-in">
+            <div className="px-4 h-16 flex items-center justify-between bg-[#134E2E] border-b-2 border-[#FFC72C]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center">
-                  M
+                <div className="w-9 h-9 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden shadow-sm">
+                  <img
+                    src="/assets/aistudio/image_fd9e65f5.png"
+                    alt="McDonald's"
+                    className="w-full h-full object-contain scale-110"
+                  />
                 </div>
                 <div>
                   <p className="font-bold text-sm text-white leading-tight">
                     {activeRestaurant.restaurantName}
                   </p>
-                  <p className="text-[11px] text-slate-400">Navegação Rápida</p>
+                  <p className="text-[11px] font-semibold text-[#FFC72C]">Navegação Rápida</p>
                 </div>
               </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white"
+                className="p-2 rounded-xl bg-[#0B331E]/60 text-emerald-100 hover:text-[#FFC72C]"
               >
                 <X size={18} />
               </button>
@@ -1243,25 +1233,17 @@ const App: React.FC = () => {
 
             <nav className="flex-1 p-3 space-y-1 overflow-y-auto">{renderSidebarLinks(true)}</nav>
 
-            <div className="p-3 border-t border-slate-800 space-y-1">
-              <button
-                type="button"
-                onClick={toggleDarkMode}
-                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 cursor-pointer"
-              >
-                {darkMode ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} />}
-                <span>{darkMode ? 'Modo Claro' : 'Modo Escuro'}</span>
-              </button>
+            <div className="p-3 border-t border-[#1A5D38] space-y-1">
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-slate-800 cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-300 hover:bg-[#134E2E] cursor-pointer"
               >
                 <LogOut size={16} /> Terminar Sessão
               </button>
             </div>
           </div>
           <div
-            className="flex-1 bg-slate-950/60 backdrop-blur-sm"
+            className="flex-1 bg-[#0B331E]/60 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
           />
         </div>
@@ -1269,20 +1251,20 @@ const App: React.FC = () => {
 
       {/* MAIN WORKSPACE COLUMN */}
       <main className="flex-1 min-w-0 overflow-y-auto flex flex-col pb-20 lg:pb-0 print:h-auto print:overflow-visible print:pb-0">
-        <header className="bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 h-16 sticky top-0 z-20 flex justify-between items-center gap-3 shrink-0 print:hidden">
+        <header className="bg-white/95 backdrop-blur border-b-2 border-[#FFC72C] px-4 sm:px-6 h-16 sticky top-0 z-20 flex justify-between items-center gap-3 shrink-0 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 shrink-0"
+              className="lg:hidden p-2 rounded-xl border border-[#134E2E]/20 bg-[#134E2E] text-[#FFC72C] hover:bg-[#0B331E] shrink-0"
               title="Abrir Menu"
             >
               <Menu size={18} />
             </button>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0B331E] tracking-tight truncate">
                 {MODULE_META[activeModule].title}
               </h2>
-              <p className="text-xs text-slate-500 hidden md:block truncate">
+              <p className="text-xs text-[#134E2E]/70 hidden md:block truncate">
                 {MODULE_META[activeModule].subtitle}
               </p>
             </div>
@@ -1292,10 +1274,10 @@ const App: React.FC = () => {
             {todayEvents.length > 0 && (
               <button
                 onClick={() => setShowTodayReminderPopup(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50 text-amber-900 hover:bg-amber-100 rounded-xl text-xs font-bold transition-all border border-amber-200"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#FFFBEB] text-[#0B331E] hover:bg-[#FFC72C]/30 rounded-xl text-xs font-bold transition-all border border-[#FFC72C]"
                 title="Ver lembretes de hoje"
               >
-                <Bell size={14} className="text-amber-600" />
+                <Bell size={14} className="text-[#E5B01B]" />
                 <span className="hidden sm:inline">{todayEvents.length} hoje</span>
               </button>
             )}
@@ -1303,18 +1285,18 @@ const App: React.FC = () => {
             <button
               onClick={pullCloudData}
               disabled={isSyncing}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 text-slate-800 rounded-xl text-xs font-semibold hover:bg-slate-200/80 active:scale-95 transition-all disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#134E2E] text-white rounded-xl text-xs font-semibold hover:bg-[#0B331E] active:scale-95 transition-all disabled:opacity-50"
               title="Sincronizar dados agora"
             >
-              <RefreshCw size={13} className={isSyncing ? 'animate-spin' : ''} />
+              <RefreshCw size={13} className={`text-[#FFC72C] ${isSyncing ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Sincronizar</span>
             </button>
 
-            <div className="hidden xl:flex text-[11px] font-semibold text-slate-500 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80 items-center gap-1.5 tabular-nums">
+            <div className="hidden xl:flex text-[11px] font-semibold text-[#134E2E] bg-[#F3F8F5] px-3 py-1.5 rounded-xl border border-[#134E2E]/15 items-center gap-1.5 tabular-nums">
               {isSyncing ? (
-                <Loader2 size={13} className="text-amber-600 animate-spin" />
+                <Loader2 size={13} className="text-[#E5B01B] animate-spin" />
               ) : (
-                <CloudCheck size={14} className="text-emerald-600" />
+                <CloudCheck size={14} className="text-[#134E2E]" />
               )}
               <span>{isSyncing ? `v${APP_VERSION} · A guardar...` : `v${APP_VERSION} · Sinc.: ${lastSync}`}</span>
             </div>
@@ -1516,11 +1498,11 @@ const App: React.FC = () => {
       </main>
 
       {/* MOBILE BOTTOM NAVIGATION BAR (< lg) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 h-16 flex items-center justify-around print:hidden">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0B331E] border-t-2 border-[#FFC72C] px-2 h-16 flex items-center justify-around print:hidden">
         <button
           type="button"
           onClick={() => handleModuleSelect(null)}
-          className="flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-semibold text-slate-500 hover:text-slate-900"
+          className="flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-semibold text-emerald-100/80 hover:text-[#FFC72C]"
         >
           <ArrowLeft size={17} />
           <span>Início</span>
@@ -1534,10 +1516,10 @@ const App: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-semibold transition ${
-                active ? 'text-slate-950 font-bold' : 'text-slate-400'
+                active ? 'text-[#FFC72C] font-bold' : 'text-emerald-100/75'
               }`}
             >
-              <span className={`px-2.5 py-0.5 rounded-full ${active ? 'bg-amber-400 text-slate-950' : ''}`}>
+              <span className={`px-2.5 py-0.5 rounded-full ${active ? 'bg-[#FFC72C] text-[#0B331E]' : ''}`}>
                 <Icon size={16} />
               </span>
               <span className="truncate max-w-[68px]">{tab.short}</span>

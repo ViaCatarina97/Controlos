@@ -45,29 +45,36 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
   }, [employees, renderTrigger, searchQuery, roleFilter]);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[#F6F9F7] flex flex-col">
       {/* Header */}
-      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-8 h-16 flex justify-between items-center print:hidden">
+      <header className="sticky top-0 z-20 bg-[#134E2E] border-b-4 border-[#FFC72C] text-white px-4 sm:px-8 h-16 flex justify-between items-center shadow-md print:hidden">
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-700 border border-slate-200"
+            className="p-2 bg-[#0B331E]/60 hover:bg-[#1D6B42] rounded-xl transition-colors text-[#FFC72C] border border-[#1A5D38]"
             title="Voltar"
           >
             <ArrowLeft size={18} />
           </button>
+          <div className="w-9 h-9 rounded-xl bg-white p-0.5 hidden sm:flex items-center justify-center overflow-hidden shadow-sm shrink-0">
+            <img
+              src="/assets/aistudio/image_fd9e65f5.png"
+              alt="McDonald's"
+              className="w-full h-full object-contain scale-110"
+            />
+          </div>
           <div>
-            <h1 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-base sm:text-lg font-extrabold text-white tracking-tight">
               Definições da Unidade &amp; Equipa
             </h1>
-            <p className="text-xs text-slate-500 hidden sm:block">
+            <p className="text-xs text-emerald-100/80 hidden sm:block">
               Gestão centralizada de colaboradores, nº mecanográfico e cargos operacionais
             </p>
           </div>
         </div>
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors px-3.5 py-2 rounded-xl font-semibold text-xs"
+          className="flex items-center gap-2 text-[#0B331E] bg-[#FFC72C] hover:bg-[#E5B01B] transition-colors px-3.5 py-2 rounded-xl font-black text-xs shadow-sm"
         >
           Voltar à Torre de Controlo
         </button>
@@ -92,11 +99,11 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
                 onClick={() => setRoleFilter(card.key as any)}
                 className={`text-left p-4 rounded-2xl border transition-all ${
                   active
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                    : 'bg-white text-slate-900 border-slate-200 hover:border-slate-300'
+                    ? 'bg-[#134E2E] text-white border-[#134E2E] shadow-sm ring-2 ring-[#FFC72C]'
+                    : 'bg-white text-[#0B331E] border-[#134E2E]/15 hover:border-[#134E2E]/40'
                 }`}
               >
-                <span className={`text-[11px] font-semibold block ${active ? 'text-slate-300' : 'text-slate-500'}`}>
+                <span className={`text-[11px] font-semibold block ${active ? 'text-[#FFC72C]' : 'text-slate-500'}`}>
                   {card.label}
                 </span>
                 <span className="text-2xl font-extrabold tabular-nums mt-1 block">{card.count}</span>

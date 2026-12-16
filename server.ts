@@ -467,6 +467,96 @@ async function startServer() {
     }
   });
 
+  // API route for extracting Relatório de Operações PDF values (fallback for scanned PDFs)
+  app.post(["/api/process-operations-report", "/process-operations-report"], async (req, res) => {
+    try {
+      const { fileBase64, mimeType } = req.body;
+      if (!fileBase64) {
+        return res.status(400).json({ error: "Missing file base64 data" });
+      }
+
+      // @ts-ignore
+      const apiKey = (typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.GEMINI_API_KEY : null) || process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || process.env.API_KEY || "";
+      if (!apiKey) {
+        return res.status(401).json({ error: "AUTH_REQUIRED" });
+      }
+
+      const ai = new GoogleGenAI({ apiKey });
+
+      const prompt = `
+        Analise este documento PDF "Relatório de Operações" de um restaurante McDonald's Portugal e extraia os seguintes valores monetários exatos (ignorando colunas de percentagem %):
+        1. vendasLiquidasProdutoStr: na secção "Caixa", linha exata "Vendas Liquidas Produto" (valor monetário da coluna principal, não a percentagem nem "Ano Passado" nem "Não Produto").
+        2. Na secção "Custo Food / Paper" (colunas "Food" e "Paper", ignorando as colunas "%"):
+           - foodStockAberturaStr / paperStockAberturaStr: linha "1-Stock Abertura" (ou "Stock de Abertura")
+           - foodStockFechoStr / paperStockFechoStr: linha "4-Stock de Fecho" (ou "Stock de Fecho")
+           - foodTotalPerdasStr / paperTotalPerdasStr: linha "10-Total Perdas (=8+9)" (ou "Total Perdas")
+           - foodTotalPromosStr / paperTotalPromosStr: linha "13-Total Promos (=11+12)" (ou "Total Promos")
+           - foodTotalRefeicoesStr / paperTotalRefeicoesStr: linha "16-Total Refeições (=14+15)" (ou "Total Refeições")
+        3. reportPeriod: período do relatório (ex: "01/11/2026 - 30/11/2026").
+        Devolva estritamente em JSON com os valores numéricos em texto tal como constam no relatório.
+      `;
+
+      const response = await generateContentWithFallbackAndRetry(ai, {
+        model: 'gemini-3.5-flash',
+        contents: [
+          {
+            inlineData: {
+              mimeType: mimeType || 'application/pdf',
+              data: fileBase64,
+            },
+          },
+          prompt,
+        ],
+        config: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              reportPeriod: { type: Type.STRING },
+              vendasLiquidasProdutoStr: { type: Type.STRING },
+              foodStockAberturaStr: { type: Type.STRING },
+              foodTotalPerdasStr: { type: Type.STRING },
+              foodTotalRefeicoesStr: { type: Type.STRING },
+              foodTotalPromosStr: { type: Type.STRING },
+              foodStockFechoStr: { type: Type.STRING },
+              paperStockAberturaStr: { type: Type.STRING },
+              paperTotalPerdasStr: { type: Type.STRING },
+              paperTotalRefeicoesStr: { type: Type.STRING },
+              paperTotalPromosStr: { type: Type.STRING },
+              paperStockFechoStr: { type: Type.STRING },
+            },
+          },
+        },
+      });
+
+      const textOutput = response.text;
+      if (!textOutput) {
+        throw new Error("No text output was returned by the Gemini API.");
+      }
+
+      const parsed = JSON.parse(textOutput.trim());
+      const optVal = (s?: string) => (s && s.trim() ? sanitizeHaviValue(s) : undefined);
+
+      res.json({
+        reportPeriod: parsed.reportPeriod || "",
+        vendasMes: optVal(parsed.vendasLiquidasProdutoStr),
+        invInicialComida: optVal(parsed.foodStockAberturaStr),
+        perdasComida: optVal(parsed.foodTotalPerdasStr),
+        refeicoesComida: optVal(parsed.foodTotalRefeicoesStr),
+        promoComida: optVal(parsed.foodTotalPromosStr),
+        invFinalComida: optVal(parsed.foodStockFechoStr),
+        invInicialPapel: optVal(parsed.paperStockAberturaStr),
+        perdasPapel: optVal(parsed.paperTotalPerdasStr),
+        refeicoesPapel: optVal(parsed.paperTotalRefeicoesStr),
+        promoPapel: optVal(parsed.paperTotalPromosStr),
+        invFinalPapel: optVal(parsed.paperStockFechoStr),
+      });
+    } catch (error: any) {
+      console.error("[Operations Report API] Error detailed:", error);
+      res.status(500).json({ error: error.message || "Failed to process Operations Report PDF" });
+    }
+  });
+
   const httpServer = http.createServer(app);
 
   // Serve static UI assets or bind Vite dev middleware

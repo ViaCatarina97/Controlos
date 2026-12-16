@@ -39,7 +39,8 @@
   }
 
   /* Page canvases */
-  html.dark .bg-slate-50 {
+  html.dark .bg-slate-50,
+  html.dark .bg-\[\#F6F9F7\] {
     background-color: #0b1120 !important;
   }
   html.dark .bg-slate-50\/40,
@@ -67,7 +68,8 @@
   html.dark .bg-slate-100,
   html.dark .bg-slate-100\/90,
   html.dark .bg-slate-100\/55,
-  html.dark .bg-gray-100 {
+  html.dark .bg-gray-100,
+  html.dark .bg-\[\#F3F8F5\] {
     background-color: #1e293b !important;
   }
 
