@@ -44,6 +44,8 @@ import {
   Globe,
   Check,
   RotateCcw,
+  Bike,
+  Clock,
 } from 'lucide-react';
 
 export type ModuleKey =
@@ -59,7 +61,11 @@ export type ModuleKey =
 
 export type DepartmentId = 'operacoes' | 'qualidade' | 'manutencao_it' | 'pessoas';
 
-export type GridModuleKey = Exclude<ModuleKey, 'agenda' | 'external_links'>;
+export type GridModuleKey =
+  | Exclude<ModuleKey, 'agenda' | 'external_links'>
+  | 'delivery_control'
+  | 'havi_connect'
+  | 'schedule_changes';
 
 const DEPARTMENTS: { id: DepartmentId; label: string }[] = [
   { id: 'operacoes', label: 'Operações' },
@@ -73,7 +79,10 @@ const DEFAULT_MODULE_ORDER: GridModuleKey[] = [
   'finance',
   'billing',
   'objectives',
+  'delivery_control',
+  'schedule_changes',
   'cleaning_plan',
+  'havi_connect',
   'safety',
   'manager_tasks',
 ];
@@ -83,7 +92,10 @@ const DEFAULT_MODULE_DEPARTMENTS: Record<GridModuleKey, DepartmentId> = {
   finance: 'operacoes',
   billing: 'operacoes',
   objectives: 'operacoes',
+  delivery_control: 'operacoes',
+  schedule_changes: 'operacoes',
   cleaning_plan: 'qualidade',
+  havi_connect: 'qualidade',
   safety: 'manutencao_it',
   manager_tasks: 'pessoas',
 };
@@ -92,7 +104,7 @@ interface ModuleSelectorProps {
   restaurant: AppSettings;
   onSelectModule: (module: ModuleKey, subTab?: string) => void;
   onSaveModuleLayout?: (
-    order: ModuleKey[],
+    order: GridModuleKey[],
     departments: Record<string, DepartmentId>
   ) => Promise<void> | void;
   onLogout: () => void;
@@ -691,6 +703,8 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                 icon: any;
                 accent: string;
                 meta: string;
+                externalHref?: string;
+                imageSrc?: string;
               }
             > = {
               positioning: {
@@ -757,6 +771,34 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                 icon: Target,
                 accent: 'bg-amber-50 text-amber-700',
                 meta: 'Acompanhamento de objetivos',
+              },
+              delivery_control: {
+                key: 'delivery_control',
+                title: 'Controlo de Delivery',
+                desc: 'Aplicação externa dedicada ao controlo operacional, registo de ocorrências e gestão de pedidos Delivery.',
+                icon: Bike,
+                accent: 'bg-orange-50 text-orange-700',
+                meta: 'controlodlv.netlify.app',
+                externalHref: 'https://controlodlv.netlify.app/',
+              },
+              havi_connect: {
+                key: 'havi_connect',
+                title: 'HAVI Connect',
+                desc: 'Portal oficial HAVI Connect para gestão de encomendas, qualidade de produto e acompanhamento logístico.',
+                icon: Globe,
+                accent: 'bg-emerald-50 text-[#134E2E]',
+                meta: 'mcd-eu.haviconnect.com',
+                externalHref: 'https://mcd-eu.haviconnect.com',
+                imageSrc: '/assets/aistudio/Captura_de_ecra__2026-12-17__a_s_13.55.33_40096bb5.png',
+              },
+              schedule_changes: {
+                key: 'schedule_changes',
+                title: 'Pedidos de Alteração Horária',
+                desc: 'Aplicação externa para consulta, aprovação e gestão de pedidos de alteração de horários, folgas e trocas.',
+                icon: Clock,
+                accent: 'bg-sky-50 text-sky-700',
+                meta: 'alteracaohoraria.netlify.app',
+                externalHref: 'https://alteracaohoraria.netlify.app/?tab=admin',
               },
             };
 
@@ -888,11 +930,21 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                                     </div>
 
                                     <div className="flex items-center gap-3 mb-2">
-                                      <div
-                                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.accent}`}
-                                      >
-                                        <Icon size={20} />
-                                      </div>
+                                      {card.imageSrc ? (
+                                        <div className="h-10 rounded-xl bg-white border border-slate-200/80 px-2 py-1 flex items-center justify-center shrink-0 overflow-hidden">
+                                          <img
+                                            src={card.imageSrc}
+                                            alt={card.title}
+                                            className="h-full w-auto max-w-[90px] object-contain"
+                                          />
+                                        </div>
+                                      ) : (
+                                        <div
+                                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.accent}`}
+                                        >
+                                          <Icon size={20} />
+                                        </div>
+                                      )}
                                       <h5 className="text-base font-extrabold text-[#0B331E] tracking-tight">
                                         {card.title}
                                       </h5>
@@ -931,11 +983,59 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                               );
                             }
 
+                            if (card.externalHref) {
+                              return (
+                                <a
+                                  key={card.key}
+                                  href={card.externalHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="group bg-white rounded-2xl p-6 border border-[#134E2E]/15 shadow-sm hover:shadow-lg hover:border-[#134E2E]/50 transition-all duration-200 text-left flex flex-col justify-between min-h-[210px] cursor-pointer"
+                                >
+                                  <div>
+                                    <div className="flex items-center justify-between gap-3 mb-4">
+                                      {card.imageSrc ? (
+                                        <div className="h-12 rounded-xl bg-white border border-slate-200/80 px-2.5 py-1.5 flex items-center justify-center overflow-hidden">
+                                          <img
+                                            src={card.imageSrc}
+                                            alt={card.title}
+                                            className="h-full w-auto max-w-[120px] object-contain"
+                                          />
+                                        </div>
+                                      ) : (
+                                        <div
+                                          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${card.accent} group-hover:bg-[#FFC72C] group-hover:text-[#0B331E]`}
+                                        >
+                                          <Icon size={24} />
+                                        </div>
+                                      )}
+                                      <span className="p-2 rounded-full text-[#134E2E]/30 group-hover:text-[#0B331E] group-hover:bg-[#FFC72C]/30 transition-colors">
+                                        <ArrowUpRight size={18} />
+                                      </span>
+                                    </div>
+                                    <h5 className="text-lg font-extrabold text-[#0B331E] tracking-tight mb-1.5">
+                                      {card.title}
+                                    </h5>
+                                    <p className="text-xs text-slate-500 leading-relaxed">
+                                      {card.desc}
+                                    </p>
+                                  </div>
+
+                                  <div className="mt-5 pt-3.5 border-t border-[#134E2E]/10 flex items-center justify-between text-xs font-semibold text-slate-700">
+                                    <span className="font-mono text-[11px] truncate">{card.meta}</span>
+                                    <span className="inline-flex items-center gap-1 text-[#134E2E] font-extrabold group-hover:translate-x-0.5 transition-transform shrink-0">
+                                      Abrir <ArrowUpRight size={14} className="text-[#E5B01B]" />
+                                    </span>
+                                  </div>
+                                </a>
+                              );
+                            }
+
                             return (
                               <button
                                 key={card.key}
                                 type="button"
-                                onClick={() => onSelectModule(card.key)}
+                                onClick={() => onSelectModule(card.key as ModuleKey)}
                                 className="group bg-white rounded-2xl p-6 border border-[#134E2E]/15 shadow-sm hover:shadow-lg hover:border-[#134E2E]/50 transition-all duration-200 text-left flex flex-col justify-between min-h-[210px] cursor-pointer"
                               >
                                 <div>

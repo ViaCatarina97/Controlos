@@ -1424,16 +1424,22 @@ const App: React.FC = () => {
                     handleUpdateSchedule(updated);
                   }}
                   setHourlyData={data => setHourlyData(data)}
-                  onApplyForecast={(sales, data) => {
-                    const updated = {
-                      ...currentSchedule,
-                      date: targetDate,
+                  onApplyForecast={(sales, data, dateOverride) => {
+                    const resolvedDate = dateOverride || targetDate;
+                    const baseSchedule =
+                      savedSchedules.find(s => s.date === resolvedDate) ||
+                      (currentSchedule.date === resolvedDate
+                        ? currentSchedule
+                        : { date: resolvedDate, shifts: {}, lockedShifts: [] });
+                    const updated: DailySchedule = {
+                      ...baseSchedule,
+                      date: resolvedDate,
                       projectedSales: {
-                        ...(currentSchedule.projectedSales || {}),
+                        ...(baseSchedule.projectedSales || {}),
                         [selectedShift]: sales,
                       },
                       hourlyProjections: {
-                        ...(currentSchedule.hourlyProjections || {}),
+                        ...(baseSchedule.hourlyProjections || {}),
                         [selectedShift]: data,
                       },
                     };
