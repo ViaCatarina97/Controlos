@@ -588,10 +588,10 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#134E2E] inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#FFC72C]" />
-              Torre de Controlo da Unidade
+              Controlo da Unidade
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B331E] tracking-tight mt-0.5">
-              Visão Executiva &amp; Módulos para Menu Principal
+              Menu Principal
             </h2>
           </div>
           {loadingKpis && (
