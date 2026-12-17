@@ -930,8 +930,12 @@ export const BillingSummary: React.FC<BillingSummaryProps> = ({ deliveries, cred
         {/* Sheet Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-900 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-base">
-              M
+            <div className="w-10 h-10 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden border border-slate-200 shadow-2xs shrink-0">
+              <img
+                src="/assets/aistudio/image_fd9e65f5.png"
+                alt="McDonald's"
+                className="w-full h-full object-contain scale-110"
+              />
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 uppercase tracking-tight">

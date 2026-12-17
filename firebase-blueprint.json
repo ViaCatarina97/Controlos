@@ -13,7 +13,8 @@
         "activeShifts": { "type": "array", "description": "Active operational shifts" },
         "businessAreas": { "type": "array", "description": "Active business areas" },
         "customStations": { "type": "array", "description": "List of station structures" },
-        "moduleOrder": { "type": "array", "description": "Custom ordering of module cards on the main hub" }
+        "moduleOrder": { "type": "array", "description": "Custom ordering of module cards on the main hub" },
+        "moduleDepartments": { "type": "object", "description": "Mapping of module keys to store departments" }
       },
       "required": ["restaurantId", "restaurantName", "restaurantType", "username", "password"]
     },

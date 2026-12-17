@@ -76,7 +76,7 @@ export const GlobalSettings: React.FC<GlobalSettingsProps> = ({
           onClick={onBack}
           className="flex items-center gap-2 text-[#0B331E] bg-[#FFC72C] hover:bg-[#E5B01B] transition-colors px-3.5 py-2 rounded-xl font-black text-xs shadow-sm"
         >
-          Voltar à Torre de Controlo
+          Voltar ao Menu Principal
         </button>
       </header>
 

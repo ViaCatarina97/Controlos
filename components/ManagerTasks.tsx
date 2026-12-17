@@ -713,8 +713,12 @@ export const ManagerTasks: React.FC<ManagerTasksProps> = ({
               {/* Checklist Logo Header */}
               <div className="border border-slate-900 p-6 flex flex-col items-center justify-center text-center">
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-14 h-14 bg-amber-500 rounded-xl flex items-center justify-center p-1 font-black text-white text-3xl shadow-sm">
-                    M
+                  <div className="w-14 h-14 rounded-xl bg-white p-0.5 flex items-center justify-center shadow-sm overflow-hidden border border-slate-200">
+                    <img
+                      src="/assets/aistudio/image_fd9e65f5.png"
+                      alt="McDonald's"
+                      className="w-full h-full object-contain scale-110"
+                    />
                   </div>
                   <div className="mt-1">
                     <span className="block text-[10px] font-black tracking-widest text-slate-700 uppercase">{settings.restaurantName ? settings.restaurantName.toUpperCase() : 'VIA CATARINA'}</span>
@@ -1239,8 +1243,12 @@ export const ManagerTasks: React.FC<ManagerTasksProps> = ({
           {/* Main header block */}
           <div className="border border-slate-900 p-6 flex flex-col items-center justify-center text-center">
             <div className="flex flex-col items-center gap-2">
-              <div className="w-12 h-12 bg-amber-500 rounded flex items-center justify-center font-black text-white text-2xl">
-                M
+              <div className="w-12 h-12 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden border border-slate-200">
+                <img
+                  src="/assets/aistudio/image_fd9e65f5.png"
+                  alt="McDonald's"
+                  className="w-full h-full object-contain scale-110"
+                />
               </div>
               <div className="mt-1">
                 <span className="block text-[8px] font-black tracking-widest text-slate-700 uppercase">{settings.restaurantName.toUpperCase()}</span>

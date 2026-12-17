@@ -103,6 +103,14 @@ export const Positioning: React.FC<PositioningProps> = ({
   const [adjustmentAmount, setAdjustmentAmount] = useState(1);
   const [adjustmentReason, setAdjustmentReason] = useState('');
 
+  // Inline manual edit draft states for KPI boxes (Vendas Previstas, Previstos, Posicionados)
+  const [salesInputFocused, setSalesInputFocused] = useState(false);
+  const [salesDraft, setSalesDraft] = useState('');
+  const [predictedInputFocused, setPredictedInputFocused] = useState(false);
+  const [predictedDraft, setPredictedDraft] = useState('');
+  const [positionedInputFocused, setPositionedInputFocused] = useState(false);
+  const [positionedDraft, setPositionedDraft] = useState('');
+
   const availableShifts: ShiftType[] = useMemo(
     () =>
       settings.activeShifts && settings.activeShifts.length > 0
@@ -163,6 +171,38 @@ export const Positioning: React.FC<PositioningProps> = ({
     });
   };
 
+  const updateProjectedSales = (newSales: number) => {
+    if (isShiftLocked) return;
+    const cleanSales = Math.max(0, Math.round(newSales * 100) / 100);
+    const existingHourly = schedule.hourlyProjections?.[selectedShift] || [];
+    const hasHourEntry = existingHourly.some(item => item.hour === staffingHour);
+    const updatedHourly = hasHourEntry
+      ? existingHourly.map(item =>
+          item.hour === staffingHour ? { ...item, totalSales: cleanSales } : item
+        )
+      : existingHourly;
+
+    const nextManual = { ...(schedule.manualAdjustments || {}) };
+    delete nextManual[selectedShift];
+
+    setSchedule({
+      ...schedule,
+      projectedSales: {
+        ...(schedule.projectedSales || {}),
+        [selectedShift]: cleanSales,
+      },
+      ...(hasHourEntry
+        ? {
+            hourlyProjections: {
+              ...(schedule.hourlyProjections || {}),
+              [selectedShift]: updatedHourly,
+            },
+          }
+        : {}),
+      manualAdjustments: nextManual,
+    });
+  };
+
   const openStaffingAdjustment = () => {
     setAdjustmentMode('add');
     setAdjustmentAmount(1);
@@ -218,6 +258,61 @@ export const Positioning: React.FC<PositioningProps> = ({
   const predictedStaffCount = Math.max(0, staffingBaseCount + (staffingAdjustment?.delta || 0));
   const allStationsOpen = Boolean(schedule.allStationsOpen?.[selectedShift]);
 
+  const rawManualPositioned = schedule.manualAdjustments?.[selectedShift];
+  const hasManualPositioned =
+    typeof rawManualPositioned === 'number' && !Number.isNaN(rawManualPositioned);
+  const manualPositionedCount = hasManualPositioned
+    ? Math.max(0, Math.floor(rawManualPositioned))
+    : undefined;
+  const targetOpenSlots =
+    manualPositionedCount !== undefined ? manualPositionedCount : predictedStaffCount;
+
+  const updateManualPredicted = (targetCount: number) => {
+    if (isShiftLocked) return;
+    const clean = Math.max(0, Math.floor(targetCount));
+    const delta = clean - staffingBaseCount;
+    const nextAdjustments = { ...(schedule.staffingAdjustments || {}) };
+    if (delta === 0) {
+      delete nextAdjustments[selectedShift];
+    } else {
+      nextAdjustments[selectedShift] = {
+        delta,
+        reason: 'Ajuste manual no painel',
+      };
+    }
+    const nextManual = { ...(schedule.manualAdjustments || {}) };
+    delete nextManual[selectedShift];
+    setSchedule({
+      ...schedule,
+      staffingAdjustments: nextAdjustments,
+      manualAdjustments: nextManual,
+    });
+  };
+
+  const resetManualPredicted = () => {
+    if (isShiftLocked) return;
+    const nextAdjustments = { ...(schedule.staffingAdjustments || {}) };
+    delete nextAdjustments[selectedShift];
+    setSchedule({
+      ...schedule,
+      staffingAdjustments: nextAdjustments,
+    });
+  };
+
+  const updateManualPositioned = (targetCount: number | undefined) => {
+    if (isShiftLocked) return;
+    const nextManual = { ...(schedule.manualAdjustments || {}) };
+    if (targetCount === undefined) {
+      delete nextManual[selectedShift];
+    } else {
+      nextManual[selectedShift] = Math.max(0, Math.floor(targetCount));
+    }
+    setSchedule({
+      ...schedule,
+      manualAdjustments: nextManual,
+    });
+  };
+
   // Abre apenas os primeiros N lugares pela ordem de prioridade definida em Staffing.
   // Cada posto pode ter mais do que uma vaga; a última estação pode ficar parcialmente aberta.
   const slotLimitByStation = useMemo(() => {
@@ -230,7 +325,7 @@ export const Positioning: React.FC<PositioningProps> = ({
     );
     let remaining = allStationsOpen
       ? ordered.reduce((sum, station) => sum + Math.max(1, station.defaultSlots || 1), 0)
-      : predictedStaffCount;
+      : targetOpenSlots;
     const limits: Record<string, number> = {};
     for (const station of ordered) {
       if (remaining <= 0) break;
@@ -240,7 +335,7 @@ export const Positioning: React.FC<PositioningProps> = ({
       remaining -= openSlots;
     }
     return limits;
-  }, [stations, settings.businessAreas, priorityMap, predictedStaffCount, allStationsOpen]);
+  }, [stations, settings.businessAreas, priorityMap, targetOpenSlots, allStationsOpen]);
 
   const currentShiftAssignments: StationAssignment = useMemo(
     () => schedule.shifts?.[selectedShift] || {},
@@ -267,6 +362,9 @@ export const Positioning: React.FC<PositioningProps> = ({
     });
     return unique.size;
   }, [currentShiftAssignments, employees]);
+
+  const displayedPositionedCount =
+    manualPositionedCount !== undefined ? manualPositionedCount : positionedStaffCount;
 
   const managersList = useMemo(
     () =>
@@ -605,22 +703,51 @@ export const Positioning: React.FC<PositioningProps> = ({
             </select>
           </div>
 
-          {/* 3. Vendas Previstas */}
+          {/* 3. Vendas Previstas (Editável manualmente) */}
           <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-center">
-            <label className="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+            <label
+              htmlFor="positioning-vendas-previstas"
+              className="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1"
+            >
               VENDAS PREVISTAS
             </label>
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-xs sm:text-sm font-black tabular-nums text-slate-950 dark:text-white">
-                {effectiveSales.toLocaleString('pt-PT')} €
-              </span>
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="flex items-center min-w-0 flex-1 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-0.5 focus-within:border-[#134E2E] focus-within:bg-white transition-colors">
+                <input
+                  id="positioning-vendas-previstas"
+                  type="text"
+                  inputMode="decimal"
+                  disabled={isShiftLocked}
+                  value={salesInputFocused ? salesDraft : effectiveSales.toLocaleString('pt-PT')}
+                  onFocus={() => {
+                    setSalesDraft(effectiveSales > 0 ? String(effectiveSales) : '');
+                    setSalesInputFocused(true);
+                  }}
+                  onChange={e => {
+                    const cleaned = e.target.value.replace(/[^0-9.,]/g, '');
+                    setSalesDraft(cleaned);
+                    if (cleaned === '') {
+                      updateProjectedSales(0);
+                      return;
+                    }
+                    const parsed = Number(cleaned.replace(',', '.'));
+                    if (!Number.isNaN(parsed)) {
+                      updateProjectedSales(Math.max(0, parsed));
+                    }
+                  }}
+                  onBlur={() => setSalesInputFocused(false)}
+                  aria-label="Vendas Previstas em Euros"
+                  className="w-full min-w-0 bg-transparent text-xs sm:text-sm font-black tabular-nums text-slate-950 dark:text-white focus:outline-none text-right disabled:opacity-60"
+                />
+                <span className="ml-1 text-xs font-black text-slate-500 shrink-0">€</span>
+              </div>
               <select
                 aria-label="Hora de referência para Staffing"
                 title="Escolha a hora usada para calcular os previstos"
                 value={staffingHour}
                 disabled={isShiftLocked}
                 onChange={e => updateStaffingHour(e.target.value as typeof staffingHourOptions[number])}
-                className="max-w-[82px] rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1 text-[10px] font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="max-w-[70px] rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1 text-[10px] font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 shrink-0"
               >
                 {staffingHourOptions.map(hour => (
                   <option key={hour} value={hour}>{hour.slice(0, 3)}</option>
@@ -629,44 +756,131 @@ export const Positioning: React.FC<PositioningProps> = ({
             </div>
           </div>
 
-          {/* 4. Previstos */}
+          {/* 4. Previstos (via Staffing, também editável manualmente) */}
           <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 flex flex-col items-center justify-center gap-1 text-center">
-            <div>
-              <span className="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
-                PREVISTOS
+            <label
+              htmlFor="positioning-previstos"
+              className="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400"
+            >
+              PREVISTOS
+            </label>
+            <input
+              id="positioning-previstos"
+              type="text"
+              inputMode="numeric"
+              disabled={isShiftLocked}
+              value={predictedInputFocused ? predictedDraft : String(predictedStaffCount)}
+              onFocus={() => {
+                setPredictedDraft(String(predictedStaffCount));
+                setPredictedInputFocused(true);
+              }}
+              onChange={e => {
+                const cleaned = e.target.value.replace(/[^0-9]/g, '');
+                setPredictedDraft(cleaned);
+                if (cleaned === '') {
+                  resetManualPredicted();
+                  return;
+                }
+                const parsed = parseInt(cleaned, 10);
+                if (!Number.isNaN(parsed)) {
+                  updateManualPredicted(Math.max(0, parsed));
+                }
+              }}
+              onBlur={() => setPredictedInputFocused(false)}
+              aria-label="Número de postos previstos"
+              className="w-16 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-0.5 text-center text-sm sm:text-base font-black tabular-nums text-slate-950 dark:text-white leading-none focus:outline-none focus:border-[#134E2E] focus:bg-white disabled:opacity-60"
+            />
+            <div className="flex items-center justify-center gap-1.5">
+              <span className="text-[9px] font-semibold text-slate-400">
+                {staffingAdjustment && staffingAdjustment.delta !== 0
+                  ? `Staffing ${staffingBaseCount} (${staffingAdjustment.delta > 0 ? '+' : ''}${staffingAdjustment.delta})`
+                  : 'via Staffing'}
               </span>
-              <span className="text-sm sm:text-base font-black tabular-nums text-slate-950 dark:text-white leading-none">
-                {predictedStaffCount}
-              </span>
+              {staffingAdjustment && staffingAdjustment.delta !== 0 && !isShiftLocked && (
+                <button
+                  type="button"
+                  onClick={resetManualPredicted}
+                  className="text-[9px] font-bold text-[#134E2E] hover:underline cursor-pointer"
+                  title="Repor previstos automáticos segundo as vendas"
+                >
+                  Auto
+                </button>
+              )}
             </div>
-            <span className="text-[9px] font-semibold text-slate-400">via Staffing</span>
           </div>
 
-          {/* 5. Posicionados */}
+          {/* 5. Posicionados (Editável manualmente para libertar lugares segundo Staffing) */}
           <div className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 flex flex-col items-center justify-center gap-1 text-center">
-            <div>
-              <span className="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
-                POSICIONADOS
-              </span>
-              <span className="text-sm sm:text-base font-black tabular-nums text-slate-950 dark:text-white leading-none">
-                {positionedStaffCount}
-              </span>
+            <label
+              htmlFor="positioning-posicionados"
+              className="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400"
+            >
+              POSICIONADOS
+            </label>
+            <input
+              id="positioning-posicionados"
+              type="text"
+              inputMode="numeric"
+              disabled={isShiftLocked}
+              value={positionedInputFocused ? positionedDraft : String(displayedPositionedCount)}
+              onFocus={() => {
+                setPositionedDraft(
+                  manualPositionedCount !== undefined
+                    ? String(manualPositionedCount)
+                    : String(positionedStaffCount)
+                );
+                setPositionedInputFocused(true);
+              }}
+              onChange={e => {
+                const cleaned = e.target.value.replace(/[^0-9]/g, '');
+                setPositionedDraft(cleaned);
+                if (cleaned === '') {
+                  updateManualPositioned(undefined);
+                  return;
+                }
+                const parsed = parseInt(cleaned, 10);
+                if (!Number.isNaN(parsed)) {
+                  updateManualPositioned(Math.max(0, parsed));
+                }
+              }}
+              onBlur={() => setPositionedInputFocused(false)}
+              aria-label="Número de posicionados / lugares abertos"
+              className="w-16 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-0.5 text-center text-sm sm:text-base font-black tabular-nums text-slate-950 dark:text-white leading-none focus:outline-none focus:border-[#134E2E] focus:bg-white disabled:opacity-60"
+            />
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              {predictedStaffCount > 0 && (
+                <span
+                  className={`text-[10.5px] font-extrabold px-2 py-0.5 rounded-full tabular-nums ${
+                    displayedPositionedCount === predictedStaffCount
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : displayedPositionedCount < predictedStaffCount
+                      ? 'bg-amber-100 text-amber-900'
+                      : 'bg-sky-100 text-sky-900'
+                  }`}
+                >
+                  {displayedPositionedCount - predictedStaffCount >= 0
+                    ? `+${displayedPositionedCount - predictedStaffCount}`
+                    : displayedPositionedCount - predictedStaffCount}
+                </span>
+              )}
+              {manualPositionedCount !== undefined && (
+                <>
+                  <span className="text-[9px] font-semibold text-slate-500 tabular-nums">
+                    {positionedStaffCount} colocados
+                  </span>
+                  {!isShiftLocked && (
+                    <button
+                      type="button"
+                      onClick={() => updateManualPositioned(undefined)}
+                      className="text-[9px] font-bold text-[#134E2E] hover:underline cursor-pointer"
+                      title="Voltar à contagem automática de colaboradores colocados"
+                    >
+                      Auto
+                    </button>
+                  )}
+                </>
+              )}
             </div>
-            {predictedStaffCount > 0 && (
-              <span
-                className={`text-[10.5px] font-extrabold px-2 py-0.5 rounded-full tabular-nums ${
-                  positionedStaffCount === predictedStaffCount
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : positionedStaffCount < predictedStaffCount
-                    ? 'bg-amber-100 text-amber-900'
-                    : 'bg-sky-100 text-sky-900'
-                }`}
-              >
-                {positionedStaffCount - predictedStaffCount >= 0
-                  ? `+${positionedStaffCount - predictedStaffCount}`
-                  : positionedStaffCount - predictedStaffCount}
-              </span>
-            )}
           </div>
         </div>
 
@@ -833,7 +1047,7 @@ export const Positioning: React.FC<PositioningProps> = ({
                 POSICIONADOS
               </div>
               <div className="text-[10.5px] font-black tabular-nums text-slate-950 leading-tight">
-                {positionedStaffCount}
+                {displayedPositionedCount}
               </div>
             </div>
           </div>

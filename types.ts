@@ -96,6 +96,7 @@ export interface AppSettings {
   fundoGavetaCount?: number;
   fundoGavetaValue?: number;
   moduleOrder?: string[];
+  moduleDepartments?: Record<string, string>;
 }
 
 export interface StaffingTableEntry {

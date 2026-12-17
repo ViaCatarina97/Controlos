@@ -57,22 +57,44 @@ export type ModuleKey =
   | 'objectives'
   | 'external_links';
 
-const DEFAULT_MODULE_ORDER: ModuleKey[] = [
+export type DepartmentId = 'operacoes' | 'qualidade' | 'manutencao_it' | 'pessoas';
+
+export type GridModuleKey = Exclude<ModuleKey, 'agenda' | 'external_links'>;
+
+const DEPARTMENTS: { id: DepartmentId; label: string }[] = [
+  { id: 'operacoes', label: 'Operações' },
+  { id: 'qualidade', label: 'Qualidade' },
+  { id: 'manutencao_it', label: 'Manutenção & IT' },
+  { id: 'pessoas', label: 'Pessoas' },
+];
+
+const DEFAULT_MODULE_ORDER: GridModuleKey[] = [
   'positioning',
   'finance',
   'billing',
-  'manager_tasks',
-  'agenda',
+  'objectives',
   'cleaning_plan',
   'safety',
-  'objectives',
-  'external_links',
+  'manager_tasks',
 ];
+
+const DEFAULT_MODULE_DEPARTMENTS: Record<GridModuleKey, DepartmentId> = {
+  positioning: 'operacoes',
+  finance: 'operacoes',
+  billing: 'operacoes',
+  objectives: 'operacoes',
+  cleaning_plan: 'qualidade',
+  safety: 'manutencao_it',
+  manager_tasks: 'pessoas',
+};
 
 interface ModuleSelectorProps {
   restaurant: AppSettings;
   onSelectModule: (module: ModuleKey, subTab?: string) => void;
-  onSaveModuleOrder?: (order: ModuleKey[]) => Promise<void> | void;
+  onSaveModuleLayout?: (
+    order: ModuleKey[],
+    departments: Record<string, DepartmentId>
+  ) => Promise<void> | void;
   onLogout: () => void;
   onSettingsClick: () => void;
   todayEventsCount?: number;
@@ -130,7 +152,7 @@ const getCatFromGroup = (groupOrCode: string): string => {
 export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
   restaurant,
   onSelectModule,
-  onSaveModuleOrder,
+  onSaveModuleLayout,
   onLogout,
   onSettingsClick,
   todayEventsCount = 0,
@@ -155,15 +177,31 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
   const [checklists, setChecklists] = useState<ManagerTaskChecklist[]>([]);
   const [portalStats, setPortalStats] = useState<{ links: number; areas: number } | null>(null);
 
-  const normalizeOrder = (raw?: string[]): ModuleKey[] => {
-    const valid = (raw || []).filter((k): k is ModuleKey =>
-      DEFAULT_MODULE_ORDER.includes(k as ModuleKey)
+  const normalizeOrder = (raw?: string[]): GridModuleKey[] => {
+    const valid = (raw || []).filter((k): k is GridModuleKey =>
+      DEFAULT_MODULE_ORDER.includes(k as GridModuleKey)
     );
     const missing = DEFAULT_MODULE_ORDER.filter(k => !valid.includes(k));
     return [...valid, ...missing];
   };
 
-  const [moduleOrder, setModuleOrder] = useState<ModuleKey[]>(() => {
+  const normalizeDepartments = (
+    raw?: Record<string, string>
+  ): Record<GridModuleKey, DepartmentId> => {
+    const validDeptIds = new Set<DepartmentId>(DEPARTMENTS.map(d => d.id));
+    const result: Record<GridModuleKey, DepartmentId> = { ...DEFAULT_MODULE_DEPARTMENTS };
+    if (raw) {
+      DEFAULT_MODULE_ORDER.forEach(key => {
+        const dept = raw[key] as DepartmentId | undefined;
+        if (dept && validDeptIds.has(dept)) {
+          result[key] = dept;
+        }
+      });
+    }
+    return result;
+  };
+
+  const [moduleOrder, setModuleOrder] = useState<GridModuleKey[]>(() => {
     if (restaurant.moduleOrder && restaurant.moduleOrder.length > 0) {
       return normalizeOrder(restaurant.moduleOrder);
     }
@@ -175,55 +213,119 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
     }
     return DEFAULT_MODULE_ORDER;
   });
+
+  const [moduleDepartments, setModuleDepartments] = useState<Record<GridModuleKey, DepartmentId>>(
+    () => {
+      if (restaurant.moduleDepartments && Object.keys(restaurant.moduleDepartments).length > 0) {
+        return normalizeDepartments(restaurant.moduleDepartments);
+      }
+      try {
+        const cached = localStorage.getItem(`app_module_depts_${restaurant.restaurantId}`);
+        if (cached) return normalizeDepartments(JSON.parse(cached));
+      } catch {
+        // ignore storage error
+      }
+      return DEFAULT_MODULE_DEPARTMENTS;
+    }
+  );
+
   const [isAdjustingOrder, setIsAdjustingOrder] = useState(false);
-  const [draggedKey, setDraggedKey] = useState<ModuleKey | null>(null);
-  const [dragOverKey, setDragOverKey] = useState<ModuleKey | null>(null);
+  const [draggedKey, setDraggedKey] = useState<GridModuleKey | null>(null);
+  const [dragOverKey, setDragOverKey] = useState<GridModuleKey | null>(null);
+  const [dragOverDept, setDragOverDept] = useState<DepartmentId | null>(null);
 
   useEffect(() => {
     if (restaurant.moduleOrder && restaurant.moduleOrder.length > 0) {
       setModuleOrder(normalizeOrder(restaurant.moduleOrder));
     }
-  }, [restaurant.restaurantId, restaurant.moduleOrder]);
+    if (restaurant.moduleDepartments && Object.keys(restaurant.moduleDepartments).length > 0) {
+      setModuleDepartments(normalizeDepartments(restaurant.moduleDepartments));
+    }
+  }, [restaurant.restaurantId, restaurant.moduleOrder, restaurant.moduleDepartments]);
 
-  const applyNewOrder = (nextOrder: ModuleKey[]) => {
-    const clean = normalizeOrder(nextOrder);
-    setModuleOrder(clean);
+  const applyLayout = (
+    nextOrder: GridModuleKey[],
+    nextDepts: Record<GridModuleKey, DepartmentId>
+  ) => {
+    const cleanOrder = normalizeOrder(nextOrder);
+    const cleanDepts = normalizeDepartments(nextDepts);
+    setModuleOrder(cleanOrder);
+    setModuleDepartments(cleanDepts);
     try {
-      localStorage.setItem(`app_module_order_${restaurant.restaurantId}`, JSON.stringify(clean));
+      localStorage.setItem(
+        `app_module_order_${restaurant.restaurantId}`,
+        JSON.stringify(cleanOrder)
+      );
+      localStorage.setItem(
+        `app_module_depts_${restaurant.restaurantId}`,
+        JSON.stringify(cleanDepts)
+      );
     } catch {
       // ignore storage error
     }
-    void onSaveModuleOrder?.(clean);
+    void onSaveModuleLayout?.(cleanOrder, cleanDepts);
   };
 
-  const moveCardByStep = (key: ModuleKey, delta: -1 | 1) => {
-    const idx = moduleOrder.indexOf(key);
-    const targetIdx = idx + delta;
-    if (idx < 0 || targetIdx < 0 || targetIdx >= moduleOrder.length) return;
+  const moveCardByStep = (key: GridModuleKey, delta: -1 | 1) => {
+    const dept = moduleDepartments[key] || DEFAULT_MODULE_DEPARTMENTS[key];
+    const deptKeys = moduleOrder.filter(
+      k => (moduleDepartments[k] || DEFAULT_MODULE_DEPARTMENTS[k]) === dept
+    );
+    const pos = deptKeys.indexOf(key);
+    const targetPos = pos + delta;
+    if (pos < 0 || targetPos < 0 || targetPos >= deptKeys.length) return;
+    const swapKey = deptKeys[targetPos];
+    const idxA = moduleOrder.indexOf(key);
+    const idxB = moduleOrder.indexOf(swapKey);
+    if (idxA < 0 || idxB < 0) return;
     const next = [...moduleOrder];
-    [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
-    applyNewOrder(next);
+    [next[idxA], next[idxB]] = [next[idxB], next[idxA]];
+    applyLayout(next, moduleDepartments);
   };
 
-  const handleDropOnCard = (targetKey: ModuleKey) => {
+  const moveCardToDepartment = (key: GridModuleKey, targetDept: DepartmentId) => {
+    const nextDepts = { ...moduleDepartments, [key]: targetDept };
+    const withoutKey = moduleOrder.filter(k => k !== key);
+    const nextOrder = [...withoutKey, key];
+    applyLayout(nextOrder, nextDepts);
+  };
+
+  const handleDropOnCard = (targetKey: GridModuleKey) => {
     if (!draggedKey || draggedKey === targetKey) {
       setDraggedKey(null);
       setDragOverKey(null);
+      setDragOverDept(null);
       return;
     }
-    const next = [...moduleOrder];
-    const fromIdx = next.indexOf(draggedKey);
-    const toIdx = next.indexOf(targetKey);
+    const targetDept = moduleDepartments[targetKey] || DEFAULT_MODULE_DEPARTMENTS[targetKey];
+    const nextDepts = { ...moduleDepartments, [draggedKey]: targetDept };
+    const nextOrder = [...moduleOrder];
+    const fromIdx = nextOrder.indexOf(draggedKey);
+    const toIdx = nextOrder.indexOf(targetKey);
     if (fromIdx < 0 || toIdx < 0) {
       setDraggedKey(null);
       setDragOverKey(null);
+      setDragOverDept(null);
       return;
     }
-    const [moved] = next.splice(fromIdx, 1);
-    next.splice(toIdx, 0, moved);
+    const [moved] = nextOrder.splice(fromIdx, 1);
+    nextOrder.splice(toIdx, 0, moved);
     setDraggedKey(null);
     setDragOverKey(null);
-    applyNewOrder(next);
+    setDragOverDept(null);
+    applyLayout(nextOrder, nextDepts);
+  };
+
+  const handleDropOnDepartment = (targetDept: DepartmentId) => {
+    if (!draggedKey) {
+      setDragOverDept(null);
+      return;
+    }
+    const dragged = draggedKey;
+    setDraggedKey(null);
+    setDragOverKey(null);
+    setDragOverDept(null);
+    moveCardToDepartment(dragged, targetDept);
   };
 
   useEffect(() => {
@@ -453,6 +555,16 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
             </button>
           )}
           <button
+            type="button"
+            onClick={() => onSelectModule('agenda')}
+            className="flex items-center gap-2 text-white bg-[#0B331E]/60 hover:bg-[#1D6B42] hover:text-[#FFC72C] border border-[#1A5D38] transition-colors px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+            title="Agenda Operacional Digital"
+            aria-label="Abrir Agenda Operacional Digital"
+          >
+            <CalendarDays size={16} className="text-[#FFC72C]" />
+            <span className="hidden sm:inline">Agenda</span>
+          </button>
+          <button
             onClick={onSettingsClick}
             className="flex items-center gap-2 text-white bg-[#0B331E]/60 hover:bg-[#1D6B42] hover:text-[#FFC72C] border border-[#1A5D38] transition-colors px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
           >
@@ -489,18 +601,52 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
           )}
         </div>
 
-        {/* Modules Grid */}
+        {/* Featured Centered Wide Rectangular Card: Links McD e Externos */}
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => onSelectModule('external_links')}
+            className="group w-full max-w-4xl bg-white rounded-2xl px-6 py-4 border border-[#134E2E]/20 shadow-sm hover:shadow-lg hover:border-[#134E2E]/50 transition-all duration-200 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
+          >
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors bg-emerald-50 text-[#134E2E] group-hover:bg-[#FFC72C] group-hover:text-[#0B331E] shrink-0">
+                <Globe size={24} />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-base sm:text-lg font-extrabold text-[#0B331E] tracking-tight">
+                  Links McD e Externos
+                </h4>
+                <p className="text-xs text-slate-500 leading-snug mt-0.5">
+                  Acessos diretos organizados por temas para portais do Grupo Imperial, McDonald&apos;s Portugal e plataformas externas.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 sm:pl-5 sm:border-l sm:border-[#134E2E]/10 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#134E2E]/10">
+              <span className="text-xs font-semibold text-slate-600 tabular-nums whitespace-nowrap">
+                {portalStats
+                  ? `${portalStats.links} portais · ${portalStats.areas} temas`
+                  : 'Portais McD, Grupo & Externos'}
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F3F8F5] group-hover:bg-[#134E2E] text-[#134E2E] group-hover:text-white text-xs font-extrabold transition-colors whitespace-nowrap shrink-0">
+                Aceder <ArrowRight size={14} className="text-[#E5B01B] group-hover:text-[#FFC72C]" />
+              </span>
+            </div>
+          </button>
+        </div>
+
+        {/* Modules Grouped by Store Departments */}
         <section>
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#134E2E]/70">
-              Módulos Operacionais &amp; Financeiros
+              Departamentos da Loja
             </h3>
 
             <div className="flex items-center gap-2">
               {isAdjustingOrder && (
                 <button
                   type="button"
-                  onClick={() => applyNewOrder(DEFAULT_MODULE_ORDER)}
+                  onClick={() => applyLayout(DEFAULT_MODULE_ORDER, DEFAULT_MODULE_DEPARTMENTS)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-600 transition-colors cursor-pointer"
                 >
                   <RotateCcw size={13} />
@@ -513,6 +659,7 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                   setIsAdjustingOrder(v => !v);
                   setDraggedKey(null);
                   setDragOverKey(null);
+                  setDragOverDept(null);
                 }}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
                   isAdjustingOrder
@@ -527,240 +674,306 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
           </div>
 
           {isAdjustingOrder && (
-            <div className="mb-4 px-4 py-2.5 rounded-xl bg-[#FFFBEB] border border-[#FFC72C] text-xs font-semibold text-[#0B331E] flex flex-wrap items-center justify-between gap-2">
+            <div className="mb-6 px-4 py-2.5 rounded-xl bg-[#FFFBEB] border border-[#FFC72C] text-xs font-semibold text-[#0B331E] flex flex-wrap items-center justify-between gap-2">
               <span>
-                Arraste os cartões ou utilize as setas para definir a ordem em que aparecem neste painel.
+                Arraste os cartões, use as setas ou selecione o departamento para organizar a posição de cada módulo.
               </span>
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {(() => {
-              const cardDefinitions: Record<
-                ModuleKey,
-                {
-                  key: ModuleKey;
-                  title: string;
-                  desc: string;
-                  icon: any;
-                  accent: string;
-                  meta: string;
-                }
-              > = {
-                positioning: {
-                  key: 'positioning',
-                  title: 'Gestão Operacional & Turnos',
-                  desc: 'Planta 2D de posicionamento por posto, critérios de staffing, curva horária de vendas/GC e histórico.',
-                  icon: Users,
-                  accent: 'bg-blue-50 text-blue-700',
-                  meta:
-                    telemetry.positionedToday > 0
-                      ? `${telemetry.positionedToday} em turno hoje`
-                      : 'Abrir posicionamento diário',
-                },
-                finance: {
-                  key: 'finance',
-                  title: 'Tesouraria, Cofre & Depósitos',
-                  desc: 'Contagens de cofre (Abertura, Intermédio, Fecho), folhas de depósito, caixas surpresa, sangrias, Prosegur e despesas de caixa.',
-                  icon: Wallet,
-                  accent: 'bg-emerald-50 text-emerald-700',
-                  meta:
-                    telemetry.readyToCloseDays > 0
-                      ? `${telemetry.readyToCloseDays} dias prontos a encerrar`
-                      : 'Cofre & Prosegur sincronizados',
-                },
-                billing: {
-                  key: 'billing',
-                  title: 'Mercadorias, HAVI & Food Cost',
-                  desc: 'Conferência automática de faturas PDF HAVI vs MyStore, notas de crédito, quebras e apuramento mensal de Food & Paper Cost.',
-                  icon: FileSpreadsheet,
-                  accent: 'bg-purple-50 text-purple-700',
-                  meta:
-                    telemetry.haviTotal > 0
-                      ? `HAVI Mês: ${formatEUR(telemetry.haviTotal)}`
-                      : 'Descargas, NC e Resumo P&L',
-                },
-                manager_tasks: {
-                  key: 'manager_tasks',
-                  title: 'Tarefas & Checklists de Gerentes',
-                  desc: 'Acompanhamento semanal por departamento (Pessoas, Qualidade, Manutenção, Serviço), validação por supervisor e impressão oficial.',
-                  icon: ClipboardCheck,
-                  accent: 'bg-amber-50 text-amber-800',
-                  meta: `${checklists.length} checklists registadas`,
-                },
-                agenda: {
-                  key: 'agenda',
-                  title: 'Agenda Operacional Digital',
-                  desc: 'Calendário partilhado de auditorias, reuniões de gerência, aniversários de equipa, visitas e alertas automáticos.',
-                  icon: CalendarDays,
-                  accent: 'bg-indigo-50 text-indigo-700',
-                  meta:
-                    todayEventsCount > 0
-                      ? `${todayEventsCount} lembrete(s) ativo(s) hoje`
-                      : 'Sem eventos pendentes hoje',
-                },
-                cleaning_plan: {
-                  key: 'cleaning_plan',
-                  title: 'Plano de Limpeza & Higiene',
-                  desc: 'Mapa semanal de higienização por turno, mapa do zelador, fluxograma de áreas por gerente e registo fotográfico.',
-                  icon: Sparkles,
-                  accent: 'bg-teal-50 text-teal-700',
-                  meta: 'Controlo semanal por área e turno',
-                },
-                safety: {
-                  key: 'safety',
-                  title: 'Prevenção e Segurança',
-                  desc: 'Livro de verificações de HST, extintores e iluminação de emergência com mapas, mala de primeiros socorros, lista de funcionários e sensibilização mensal.',
-                  icon: ShieldCheck,
-                  accent: 'bg-rose-50 text-rose-700',
-                  meta: 'Controlo de segurança e conformidade',
-                },
-                objectives: {
-                  key: 'objectives',
-                  title: 'Objetivos',
-                  desc: 'Visão geral, histórico, desempenho por gerente, custo comida e relatórios.',
-                  icon: Target,
-                  accent: 'bg-amber-50 text-amber-700',
-                  meta: 'Acompanhamento de objetivos',
-                },
-                external_links: {
-                  key: 'external_links',
-                  title: 'Links McD e Externos',
-                  desc: "Acessos diretos organizados por temas para portais do Grupo Imperial, McDonald's Portugal e plataformas externas.",
-                  icon: Globe,
-                  accent: 'bg-emerald-50 text-[#134E2E]',
-                  meta: portalStats
-                    ? `${portalStats.links} portais em ${portalStats.areas} temas`
-                    : 'Portais McD, Grupo & Externos',
-                },
-              };
+          {(() => {
+            const cardDefinitions: Record<
+              GridModuleKey,
+              {
+                key: GridModuleKey;
+                title: string;
+                desc: string;
+                icon: any;
+                accent: string;
+                meta: string;
+              }
+            > = {
+              positioning: {
+                key: 'positioning',
+                title: 'Gestão Operacional & Turnos',
+                desc: 'Planta 2D de posicionamento por posto, critérios de staffing, curva horária de vendas/GC e histórico.',
+                icon: Users,
+                accent: 'bg-blue-50 text-blue-700',
+                meta:
+                  telemetry.positionedToday > 0
+                    ? `${telemetry.positionedToday} em turno hoje`
+                    : 'Abrir posicionamento diário',
+              },
+              finance: {
+                key: 'finance',
+                title: 'Cofre & Depósitos',
+                desc: 'Contagens de cofre (Abertura, Intermédio, Fecho), folhas de depósito, caixas surpresa, sangrias, Prosegur e despesas de caixa.',
+                icon: Wallet,
+                accent: 'bg-emerald-50 text-emerald-700',
+                meta:
+                  telemetry.readyToCloseDays > 0
+                    ? `${telemetry.readyToCloseDays} dias prontos a encerrar`
+                    : 'Cofre & Prosegur sincronizados',
+              },
+              billing: {
+                key: 'billing',
+                title: 'Havi & Food Cost',
+                desc: 'Conferência automática de faturas PDF HAVI vs MyStore, notas de crédito, quebras e apuramento mensal de Food & Paper Cost.',
+                icon: FileSpreadsheet,
+                accent: 'bg-purple-50 text-purple-700',
+                meta:
+                  telemetry.haviTotal > 0
+                    ? `HAVI Mês: ${formatEUR(telemetry.haviTotal)}`
+                    : 'Descargas, NC e Resumo P&L',
+              },
+              manager_tasks: {
+                key: 'manager_tasks',
+                title: 'Tarefas & Checklists de Gerentes',
+                desc: 'Acompanhamento semanal por departamento (Pessoas, Qualidade, Manutenção, Serviço), validação por supervisor e impressão oficial.',
+                icon: ClipboardCheck,
+                accent: 'bg-amber-50 text-amber-800',
+                meta: `${checklists.length} checklists registadas`,
+              },
+              cleaning_plan: {
+                key: 'cleaning_plan',
+                title: 'Plano de Limpeza & Higiene',
+                desc: 'Mapa semanal de higienização por turno, mapa do zelador, fluxograma de áreas por gerente e registo fotográfico.',
+                icon: Sparkles,
+                accent: 'bg-teal-50 text-teal-700',
+                meta: 'Controlo semanal por área e turno',
+              },
+              safety: {
+                key: 'safety',
+                title: 'Prevenção e Segurança',
+                desc: 'Livro de verificações de HST, extintores e iluminação de emergência com mapas, mala de primeiros socorros, lista de funcionários e sensibilização mensal.',
+                icon: ShieldCheck,
+                accent: 'bg-rose-50 text-rose-700',
+                meta: 'Controlo de segurança e conformidade',
+              },
+              objectives: {
+                key: 'objectives',
+                title: 'Objetivos',
+                desc: 'Visão geral, histórico, desempenho por gerente, custo comida e relatórios.',
+                icon: Target,
+                accent: 'bg-amber-50 text-amber-700',
+                meta: 'Acompanhamento de objetivos',
+              },
+            };
 
-              return moduleOrder.map((modKey, idx) => {
-                const card = cardDefinitions[modKey];
-                if (!card) return null;
-                const Icon = card.icon;
+            return (
+              <div className="space-y-9">
+                {DEPARTMENTS.map(dept => {
+                  const deptKeys = moduleOrder.filter(
+                    k => (moduleDepartments[k] || DEFAULT_MODULE_DEPARTMENTS[k]) === dept.id
+                  );
 
-                if (isAdjustingOrder) {
-                  const isDragging = draggedKey === card.key;
-                  const isDragOver = dragOverKey === card.key && draggedKey !== card.key;
+                  if (!isAdjustingOrder && deptKeys.length === 0) return null;
+
                   return (
                     <div
-                      key={card.key}
-                      draggable
-                      onDragStart={() => setDraggedKey(card.key)}
+                      key={dept.id}
                       onDragOver={e => {
+                        if (!isAdjustingOrder || !draggedKey) return;
                         e.preventDefault();
-                        if (dragOverKey !== card.key) setDragOverKey(card.key);
+                        if (dragOverDept !== dept.id) setDragOverDept(dept.id);
                       }}
                       onDragLeave={() => {
-                        if (dragOverKey === card.key) setDragOverKey(null);
+                        if (dragOverDept === dept.id) setDragOverDept(null);
                       }}
                       onDrop={e => {
+                        if (!isAdjustingOrder || !draggedKey) return;
                         e.preventDefault();
-                        handleDropOnCard(card.key);
+                        handleDropOnDepartment(dept.id);
                       }}
-                      onDragEnd={() => {
-                        setDraggedKey(null);
-                        setDragOverKey(null);
-                      }}
-                      className={`bg-white rounded-2xl p-6 border-2 transition-all duration-150 text-left flex flex-col justify-between min-h-[210px] select-none cursor-grab active:cursor-grabbing ${
-                        isDragging
-                          ? 'opacity-45 border-[#134E2E]'
-                          : isDragOver
-                          ? 'border-[#134E2E] ring-4 ring-[#134E2E]/15 bg-[#F3F8F5]'
-                          : 'border-dashed border-[#134E2E]/35 shadow-sm'
-                      }`}
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-4">
-                          <div className="flex items-center gap-2.5">
-                            <span className="p-2 rounded-lg bg-[#F3F8F5] text-[#134E2E]">
-                              <GripVertical size={18} />
-                            </span>
-                            <span className="font-mono text-xs font-extrabold text-[#134E2E] tabular-nums">
-                              Posição {idx + 1}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              disabled={idx === 0}
-                              onClick={() => moveCardByStep(card.key, -1)}
-                              title="Mover para trás"
-                              className="p-1.5 rounded-lg border border-slate-200 bg-white text-[#0B331E] hover:bg-[#F3F8F5] disabled:opacity-30 cursor-pointer"
-                            >
-                              <ChevronLeft size={16} />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={idx === moduleOrder.length - 1}
-                              onClick={() => moveCardByStep(card.key, 1)}
-                              title="Mover para a frente"
-                              className="p-1.5 rounded-lg border border-slate-200 bg-white text-[#0B331E] hover:bg-[#F3F8F5] disabled:opacity-30 cursor-pointer"
-                            >
-                              <ChevronRight size={16} />
-                            </button>
-                          </div>
+                      {/* Department Title + Half-Width Underline Ending in Yellow */}
+                      <div className="mb-4">
+                        <h4 className="text-base sm:text-lg font-extrabold text-[#0B331E] tracking-tight leading-snug">
+                          {dept.label}
+                        </h4>
+                        <div className="mt-1.5 w-2/3 sm:w-1/2 h-[3px] rounded-full overflow-hidden flex">
+                          <div className="flex-1 bg-[#134E2E]" />
+                          <div className="w-16 sm:w-24 bg-[#FFC72C] shrink-0" />
                         </div>
-
-                        <div className="flex items-center gap-3 mb-2">
-                          <div
-                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.accent}`}
-                          >
-                            <Icon size={20} />
-                          </div>
-                          <h4 className="text-base font-extrabold text-[#0B331E] tracking-tight">
-                            {card.title}
-                          </h4>
-                        </div>
-                        <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
-                          {card.desc}
-                        </p>
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] font-bold text-[#134E2E]">
-                        Arraste ou use as setas para reposicionar
-                      </div>
+                      {deptKeys.length === 0 ? (
+                        <div
+                          className={`rounded-2xl border-2 border-dashed p-7 text-center text-xs font-semibold transition-colors ${
+                            dragOverDept === dept.id
+                              ? 'border-[#134E2E] bg-[#F3F8F5] text-[#0B331E]'
+                              : 'border-slate-300 bg-white/60 text-slate-500'
+                          }`}
+                        >
+                          Arraste um cartão para {dept.label} ou altere o departamento num cartão existente.
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                          {deptKeys.map((modKey, idx) => {
+                            const card = cardDefinitions[modKey];
+                            if (!card) return null;
+                            const Icon = card.icon;
+
+                            if (isAdjustingOrder) {
+                              const isDragging = draggedKey === card.key;
+                              const isDragOver =
+                                dragOverKey === card.key && draggedKey !== card.key;
+                              const currentDept =
+                                moduleDepartments[card.key] ||
+                                DEFAULT_MODULE_DEPARTMENTS[card.key];
+
+                              return (
+                                <div
+                                  key={card.key}
+                                  draggable
+                                  onDragStart={() => setDraggedKey(card.key)}
+                                  onDragOver={e => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    if (dragOverKey !== card.key) setDragOverKey(card.key);
+                                    if (dragOverDept !== null) setDragOverDept(null);
+                                  }}
+                                  onDragLeave={() => {
+                                    if (dragOverKey === card.key) setDragOverKey(null);
+                                  }}
+                                  onDrop={e => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    handleDropOnCard(card.key);
+                                  }}
+                                  onDragEnd={() => {
+                                    setDraggedKey(null);
+                                    setDragOverKey(null);
+                                    setDragOverDept(null);
+                                  }}
+                                  className={`bg-white rounded-2xl p-6 border-2 transition-all duration-150 text-left flex flex-col justify-between min-h-[210px] select-none cursor-grab active:cursor-grabbing ${
+                                    isDragging
+                                      ? 'opacity-45 border-[#134E2E]'
+                                      : isDragOver
+                                      ? 'border-[#134E2E] ring-4 ring-[#134E2E]/15 bg-[#F3F8F5]'
+                                      : 'border-dashed border-[#134E2E]/35 shadow-sm'
+                                  }`}
+                                >
+                                  <div>
+                                    <div className="flex items-center justify-between gap-2 mb-3">
+                                      <div className="flex items-center gap-2">
+                                        <span className="p-2 rounded-lg bg-[#F3F8F5] text-[#134E2E]">
+                                          <GripVertical size={18} />
+                                        </span>
+                                        <span className="font-mono text-xs font-extrabold text-[#134E2E] tabular-nums">
+                                          Posição {idx + 1}
+                                        </span>
+                                      </div>
+
+                                      <div className="flex items-center gap-1">
+                                        <button
+                                          type="button"
+                                          disabled={idx === 0}
+                                          onClick={() => moveCardByStep(card.key, -1)}
+                                          title="Mover para trás"
+                                          className="p-1.5 rounded-lg border border-slate-200 bg-white text-[#0B331E] hover:bg-[#F3F8F5] disabled:opacity-30 cursor-pointer"
+                                        >
+                                          <ChevronLeft size={16} />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={idx === deptKeys.length - 1}
+                                          onClick={() => moveCardByStep(card.key, 1)}
+                                          title="Mover para a frente"
+                                          className="p-1.5 rounded-lg border border-slate-200 bg-white text-[#0B331E] hover:bg-[#F3F8F5] disabled:opacity-30 cursor-pointer"
+                                        >
+                                          <ChevronRight size={16} />
+                                        </button>
+                                      </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-3 mb-2">
+                                      <div
+                                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.accent}`}
+                                      >
+                                        <Icon size={20} />
+                                      </div>
+                                      <h5 className="text-base font-extrabold text-[#0B331E] tracking-tight">
+                                        {card.title}
+                                      </h5>
+                                    </div>
+                                    <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                                      {card.desc}
+                                    </p>
+                                  </div>
+
+                                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                                    <label
+                                      htmlFor={`dept-select-${card.key}`}
+                                      className="text-[11px] font-bold text-[#134E2E] shrink-0"
+                                    >
+                                      Departamento:
+                                    </label>
+                                    <select
+                                      id={`dept-select-${card.key}`}
+                                      value={currentDept}
+                                      onChange={e =>
+                                        moveCardToDepartment(
+                                          card.key,
+                                          e.target.value as DepartmentId
+                                        )
+                                      }
+                                      className="px-2.5 py-1 rounded-lg border border-[#134E2E]/25 bg-[#F3F8F5] text-xs font-bold text-[#0B331E] focus:outline-none focus:border-[#134E2E] cursor-pointer"
+                                    >
+                                      {DEPARTMENTS.map(d => (
+                                        <option key={d.id} value={d.id}>
+                                          {d.label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <button
+                                key={card.key}
+                                type="button"
+                                onClick={() => onSelectModule(card.key)}
+                                className="group bg-white rounded-2xl p-6 border border-[#134E2E]/15 shadow-sm hover:shadow-lg hover:border-[#134E2E]/50 transition-all duration-200 text-left flex flex-col justify-between min-h-[210px] cursor-pointer"
+                              >
+                                <div>
+                                  <div className="flex items-center justify-between gap-3 mb-4">
+                                    <div
+                                      className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${card.accent} group-hover:bg-[#FFC72C] group-hover:text-[#0B331E]`}
+                                    >
+                                      <Icon size={24} />
+                                    </div>
+                                    <span className="p-2 rounded-full text-[#134E2E]/30 group-hover:text-[#0B331E] group-hover:bg-[#FFC72C]/30 transition-colors">
+                                      <ArrowUpRight size={18} />
+                                    </span>
+                                  </div>
+                                  <h5 className="text-lg font-extrabold text-[#0B331E] tracking-tight mb-1.5">
+                                    {card.title}
+                                  </h5>
+                                  <p className="text-xs text-slate-500 leading-relaxed">
+                                    {card.desc}
+                                  </p>
+                                </div>
+
+                                <div className="mt-5 pt-3.5 border-t border-[#134E2E]/10 flex items-center justify-between text-xs font-semibold text-slate-700">
+                                  <span className="tabular-nums truncate">{card.meta}</span>
+                                  <span className="inline-flex items-center gap-1 text-[#134E2E] font-extrabold group-hover:translate-x-0.5 transition-transform shrink-0">
+                                    Aceder <ArrowRight size={14} className="text-[#E5B01B]" />
+                                  </span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   );
-                }
-
-                return (
-                  <button
-                    key={card.key}
-                    type="button"
-                    onClick={() => onSelectModule(card.key)}
-                    className="group bg-white rounded-2xl p-6 border border-[#134E2E]/15 shadow-sm hover:shadow-lg hover:border-[#134E2E]/50 transition-all duration-200 text-left flex flex-col justify-between min-h-[210px] cursor-pointer"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-3 mb-4">
-                        <div
-                          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${card.accent} group-hover:bg-[#FFC72C] group-hover:text-[#0B331E]`}
-                        >
-                          <Icon size={24} />
-                        </div>
-                        <span className="p-2 rounded-full text-[#134E2E]/30 group-hover:text-[#0B331E] group-hover:bg-[#FFC72C]/30 transition-colors">
-                          <ArrowUpRight size={18} />
-                        </span>
-                      </div>
-                      <h4 className="text-lg font-extrabold text-[#0B331E] tracking-tight mb-1.5">
-                        {card.title}
-                      </h4>
-                      <p className="text-xs text-slate-500 leading-relaxed">{card.desc}</p>
-                    </div>
-
-                    <div className="mt-5 pt-3.5 border-t border-[#134E2E]/10 flex items-center justify-between text-xs font-semibold text-slate-700">
-                      <span className="tabular-nums truncate">{card.meta}</span>
-                      <span className="inline-flex items-center gap-1 text-[#134E2E] font-extrabold group-hover:translate-x-0.5 transition-transform shrink-0">
-                        Aceder <ArrowRight size={14} className="text-[#E5B01B]" />
-                      </span>
-                    </div>
-                  </button>
-                );
-              });
-            })()}
-          </div>
+                })}
+              </div>
+            );
+          })()}
         </section>
 
         <footer className="pt-4 pb-6 text-center text-xs text-[#134E2E]/60 font-medium">

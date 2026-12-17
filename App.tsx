@@ -115,11 +115,11 @@ const MODULE_META: Record<ModuleType, { title: string; subtitle: string }> = {
     subtitle: 'Planta 2D de postos, critérios de staffing, previsões e histórico de turnos',
   },
   finance: {
-    title: 'Tesouraria, Cofre & Depósitos',
+    title: 'Cofre & Depósitos',
     subtitle: 'Contagens diárias de cofre, despesas de caixa, folha de depósito e recolhas Prosegur',
   },
   billing: {
-    title: 'Mercadorias, HAVI & Food Cost',
+    title: 'Havi & Food Cost',
     subtitle: 'Conferência de descargas, notas de crédito e reconciliação mensal HAVI vs MyStore',
   },
   manager_tasks: {
@@ -998,8 +998,12 @@ const App: React.FC = () => {
         <ModuleSelector
           restaurant={activeRestaurant}
           onSelectModule={handleModuleSelect}
-          onSaveModuleOrder={order => {
-            void handleSaveRestaurantSettings({ ...activeRestaurant, moduleOrder: order });
+          onSaveModuleLayout={(order, departments) => {
+            void handleSaveRestaurantSettings({
+              ...activeRestaurant,
+              moduleOrder: order,
+              moduleDepartments: departments,
+            });
           }}
           onLogout={handleLogout}
           onSettingsClick={() => setIsGlobalSettingsOpen(true)}
@@ -1137,7 +1141,7 @@ const App: React.FC = () => {
         className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-emerald-100 bg-[#134E2E]/80 hover:bg-[#134E2E] hover:text-white mb-5 border border-[#1A5D38] text-xs font-semibold transition-colors"
       >
         <ArrowLeft size={16} className="shrink-0 text-[#FFC72C]" />
-        {expanded && <span className="truncate">Torre de Controlo</span>}
+        {expanded && <span className="truncate">Menu Principal</span>}
       </button>
 
       {expanded && (
@@ -1284,6 +1288,28 @@ const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleModuleSelect('agenda')}
+              className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border cursor-pointer ${
+                activeModule === 'agenda'
+                  ? 'bg-[#FFC72C] text-[#0B331E] border-[#E5B01B] font-bold shadow-xs'
+                  : 'bg-[#F3F8F5] text-[#134E2E] border-[#134E2E]/20 hover:bg-[#134E2E] hover:text-white'
+              }`}
+              title="Agenda Operacional Digital"
+              aria-label="Abrir Agenda Operacional Digital"
+            >
+              <CalendarDays
+                size={15}
+                className={
+                  activeModule === 'agenda'
+                    ? 'text-[#0B331E]'
+                    : 'text-[#134E2E] group-hover:text-[#FFC72C]'
+                }
+              />
+              <span className="hidden sm:inline">Agenda</span>
+            </button>
+
             {todayEvents.length > 0 && (
               <button
                 onClick={() => setShowTodayReminderPopup(true)}

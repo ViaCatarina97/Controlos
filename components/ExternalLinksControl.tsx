@@ -4,6 +4,7 @@ import {
   ArrowUp,
   ArrowUpRight,
   Check,
+  Copy,
   FolderPlus,
   Globe,
   Image as ImageIcon,
@@ -199,9 +200,44 @@ export const ExternalLinksControl: React.FC<ExternalLinksControlProps> = ({ rest
   // Confirmations (no window.confirm)
   const [confirmDeletePortalId, setConfirmDeletePortalId] = useState<string | null>(null);
   const [confirmResetDefaults, setConfirmResetDefaults] = useState(false);
+  const [copiedPortalId, setCopiedPortalId] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const photoRowInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const copyTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyUrl = async (portalId: string, url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = url;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+    setCopiedPortalId(portalId);
+    if (copyTimeoutRef.current) {
+      window.clearTimeout(copyTimeoutRef.current);
+    }
+    copyTimeoutRef.current = window.setTimeout(() => {
+      setCopiedPortalId(prev => (prev === portalId ? null : prev));
+    }, 1800);
+  };
 
   useEffect(() => {
     let active = true;
@@ -628,12 +664,35 @@ export const ExternalLinksControl: React.FC<ExternalLinksControlProps> = ({ rest
                           </div>
 
                           <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <span
-                              title={safeHref}
-                              className="font-mono text-[11px] text-slate-400 truncate min-w-0 flex-1"
-                            >
-                              {safeHref}
-                            </span>
+                            <div className="flex items-center gap-1 min-w-0 flex-1">
+                              <span
+                                title={safeHref}
+                                className="font-mono text-[11px] text-slate-400 truncate min-w-0"
+                              >
+                                {safeHref}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyUrl(portal.id, safeHref)}
+                                title={
+                                  copiedPortalId === portal.id
+                                    ? 'Endereço copiado!'
+                                    : 'Copiar endereço'
+                                }
+                                aria-label="Copiar endereço do portal"
+                                className={`p-1 rounded-md transition-colors shrink-0 cursor-pointer ${
+                                  copiedPortalId === portal.id
+                                    ? 'text-emerald-700 bg-emerald-50'
+                                    : 'text-slate-400 hover:text-[#134E2E] hover:bg-[#F3F8F5]'
+                                }`}
+                              >
+                                {copiedPortalId === portal.id ? (
+                                  <Check size={13} />
+                                ) : (
+                                  <Copy size={13} />
+                                )}
+                              </button>
+                            </div>
 
                             <div className="flex items-center gap-1 shrink-0">
                               {isConfirmingDelete ? (
