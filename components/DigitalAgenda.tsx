@@ -7,6 +7,7 @@ import {
   User, Sparkles, Bell, CalendarDays, ListFilter, Eye,
   CloudCheck, RefreshCw, Loader2
 } from 'lucide-react';
+import { sortEmployeesByHierarchy } from '../utils/employeeSort';
 
 interface DigitalAgendaProps {
   restaurantId: string;
@@ -128,12 +129,14 @@ export const DigitalAgenda: React.FC<DigitalAgendaProps> = ({
 
   // Managers list - apenas colaboradores com cargo 'GERENTE' nas definições
   const managers = useMemo(() => {
-    return employees.filter(e => e.isActive && e.role === 'GERENTE');
+    return sortEmployeesByHierarchy(
+      employees.filter(e => e.isActive && e.role === 'GERENTE')
+    );
   }, [employees]);
 
   // All active employees
   const activeEmployees = useMemo(() => {
-    return employees.filter(e => e.isActive);
+    return sortEmployeesByHierarchy(employees.filter(e => e.isActive));
   }, [employees]);
 
   // Filtered events

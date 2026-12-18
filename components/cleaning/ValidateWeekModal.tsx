@@ -53,7 +53,7 @@ export const ValidateWeekModal: React.FC<ValidateWeekModalProps> = ({
       return;
     }
 
-    const roleLabel = selectedRole === 'GERENTE_RESTAURANTE' ? 'Gerente de Restaurante' :
+    const roleLabel = selectedRole === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' :
       selectedRole === 'SUB_GERENTE' ? 'Sub Gerente' : 'Gerente';
 
     onConfirmValidation(validatorName, roleLabel, notes.trim());
@@ -146,7 +146,7 @@ export const ValidateWeekModal: React.FC<ValidateWeekModalProps> = ({
                     <option value="">-- Selecione o Gerente --</option>
                     {eligibleManagers.map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.name} ({m.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Restaurante' : 'Gerente'})
+                        {m.name} ({m.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : 'Gerente'})
                       </option>
                     ))}
                   </select>
@@ -174,7 +174,7 @@ export const ValidateWeekModal: React.FC<ValidateWeekModalProps> = ({
                     setCustomName(e.target.value);
                     if (error) setError('');
                   }}
-                  placeholder="Nome do Gerente de Restaurante ou Sub Gerente..."
+                  placeholder="Nome do Gerente de Loja ou Sub Gerente..."
                   className="w-full p-2.5 text-sm border border-gray-300 rounded-xl outline-hidden focus:ring-2 focus:ring-emerald-500"
                 />
               )}
@@ -187,7 +187,7 @@ export const ValidateWeekModal: React.FC<ValidateWeekModalProps> = ({
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { key: 'GERENTE_RESTAURANTE', label: 'Gerente Restaurante' },
+                  { key: 'GERENTE_RESTAURANTE', label: 'Gerente de Loja' },
                   { key: 'SUB_GERENTE', label: 'Sub Gerente' },
                   { key: 'GERENTE', label: 'Gerente Turno' }
                 ].map((item) => (

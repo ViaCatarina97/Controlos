@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Employee, StationAssignment, StationConfig } from '../../types';
 import { Check, GraduationCap, Pencil, Search, UserMinus, Users, X } from 'lucide-react';
+import { sortEmployeesByHierarchy } from '../../utils/employeeSort';
 
 interface StationAssignmentModalProps {
   isOpen: boolean;
@@ -18,7 +19,7 @@ interface StationAssignmentModalProps {
 }
 
 const ROLE_SHORT_LABELS: Record<Employee['role'], string> = {
-  GERENTE_RESTAURANTE: 'GR',
+  GERENTE_RESTAURANTE: 'GL',
   GERENTE: 'GER',
   TREINADOR: 'TRN',
   RP: 'RP',
@@ -67,13 +68,16 @@ export const StationAssignmentModal: React.FC<StationAssignmentModalProps> = ({
 
   const sortedEmployees = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return [...employees]
+    const ordered = sortEmployeesByHierarchy(employees);
+    const rankMap = new Map<string, number>();
+    ordered.forEach((emp, idx) => rankMap.set(emp.id, idx));
+    return ordered
       .filter(e => !q || e.name.toLowerCase().includes(q) || ROLE_SHORT_LABELS[e.role].toLowerCase().includes(q))
       .sort((a, b) => {
         const aBusy = busyMap.has(a.id) ? 1 : 0;
         const bBusy = busyMap.has(b.id) ? 1 : 0;
         if (aBusy !== bBusy) return aBusy - bBusy;
-        return a.name.localeCompare(b.name, 'pt-PT');
+        return (rankMap.get(a.id) ?? 0) - (rankMap.get(b.id) ?? 0);
       });
   }, [employees, search, busyMap]);
 

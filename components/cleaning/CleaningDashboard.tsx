@@ -184,7 +184,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
         const emp = employees.find(e => e.name === mgrName);
         map[mgrName] = {
           managerName: mgrName,
-          managerRole: resp.managerRole || (emp?.role === 'GERENTE_RESTAURANTE' ? 'Gerente Restaurante' : emp?.role === 'GERENTE' ? 'Gerente' : emp?.role) || 'Gerente',
+          managerRole: resp.managerRole || (emp?.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : emp?.role === 'GERENTE' ? 'Gerente' : emp?.role) || 'Gerente',
           areas: [],
           totalTasks: 0,
           completedTasks: 0,
@@ -239,7 +239,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
     eligibleManagers.forEach(emp => {
       managerMetricsMap.set(emp.name, {
         name: emp.name,
-        roleLabel: emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente Restaurante' : 'Gerente',
+        roleLabel: emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : 'Gerente',
         isDesignated: true,
         shiftsCount: 0,
         tasksTotal: 0,
@@ -259,7 +259,7 @@ export const CleaningDashboard: React.FC<CleaningDashboardProps> = ({
         if (!managerMetricsMap.has(manager)) {
           const emp = employees.find(e => e.name === manager);
           const roleLabel = emp 
-            ? (emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente Restaurante' : emp.role === 'GERENTE' ? 'Gerente' : emp.role) 
+            ? (emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : emp.role === 'GERENTE' ? 'Gerente' : emp.role) 
             : 'Gerente de Turno';
 
           managerMetricsMap.set(manager, {

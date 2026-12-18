@@ -5,6 +5,7 @@ import {
   Loader2, AlertCircle, ArrowRight, FileText, Check 
 } from 'lucide-react';
 import { processCreditNotePdf } from '../services/geminiService';
+import { sortEmployeesByHierarchy } from '../utils/employeeSort';
 
 interface BillingCreditsTabProps {
   records: CreditNoteRecord[];
@@ -292,7 +293,7 @@ const CreditNoteWizardModal: React.FC<CreditNoteWizardModalProps> = ({
   const [valueMyStore, setValueMyStore] = useState(record?.valueMyStore ?? 0);
   const [status, setStatus] = useState<'Pendente' | 'Recebido'>(record?.status || 'Pendente');
 
-  const gerentes = employees.filter(e => e.role === 'GERENTE');
+  const gerentes = sortEmployeesByHierarchy(employees).filter(e => e.role === 'GERENTE');
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

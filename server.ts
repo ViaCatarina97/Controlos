@@ -557,6 +557,105 @@ async function startServer() {
     }
   });
 
+  // API route for extracting "Objetivos do mês" portal table from a screenshot/print
+  app.post(["/api/process-objectives-image", "/process-objectives-image"], async (req, res) => {
+    try {
+      const { fileBase64, mimeType } = req.body;
+      if (!fileBase64) {
+        return res.status(400).json({ error: "Missing image base64 data" });
+      }
+
+      // @ts-ignore
+      const apiKey = (typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.GEMINI_API_KEY : null) || process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY || process.env.API_KEY || "";
+      if (!apiKey) {
+        return res.status(401).json({ error: "AUTH_REQUIRED" });
+      }
+
+      const ai = new GoogleGenAI({ apiKey });
+
+      const parseOptionalNumber = (raw: unknown): number | null => {
+        if (raw === null || raw === undefined) return null;
+        const text = String(raw).trim();
+        if (!text || text === '—' || text === '-' || /n[aã]o\s*conta/i.test(text)) return null;
+        const clean = text.replace(/€/g, '').replace(/%/g, '').trim();
+        if (!clean || !/\d/.test(clean)) return null;
+        return sanitizeHaviValue(clean);
+      };
+
+      const prompt = `
+        Analise esta imagem (print/captura de ecrã) da tabela "Objetivos do mês" do portal de supervisores de um restaurante McDonald's Portugal.
+        A tabela tem normalmente as colunas: TEMA, OBJETIVO, RESULTADO, CLASSIFICAÇÃO, PONTOS POSSÍVEIS.
+
+        Para CADA linha de KPI da tabela, extraia com máxima precisão:
+        - "tema": nome exato do tema/KPI (ex.: "MDO", "Qualitativo", "R2P Dia", "R2P HP", "Turnover", "AOLs", "Delivery R Time", "Staffing", "Delivery Exatidão", "OPS", "Delivery C Sat", "Perdas", "Delivery T Time", "Extras", "Food", "OCM Rest", "Paper", "Projeções").
+        - "objetivoStr": valor da coluna OBJETIVO (ex.: "23,40", "75", "18,5", "185", "4,5"). Se aparecer "—", "-", vazio ou sem valor numérico, devolva "".
+        - "pontosPossiveisStr": valor numérico da coluna PONTOS POSSÍVEIS (ex.: "50", "100", "25", "75"). Se aparecer "não conta", "N/A" ou "0", devolva "0".
+        - "resultadoStr": valor da coluna RESULTADO se visível (caso contrário "").
+        - "classificacao": classificação visível na coluna CLASSIFICAÇÃO se existir ("Superado", "Atingido", "Próximo", "Não Atingido", ou "" caso contrário).
+
+        Ignore cabeçalhos da tabela ou linhas de rodapé/totais gerais ("TOTAL", "Pontuação Total", etc.).
+        Devolva estritamente no formato JSON pedido, preservando a ordem das linhas na imagem.
+      `;
+
+      const response = await generateContentWithFallbackAndRetry(ai, {
+        model: 'gemini-3.5-flash',
+        contents: [
+          {
+            inlineData: {
+              mimeType: mimeType || 'image/png',
+              data: fileBase64,
+            },
+          },
+          prompt,
+        ],
+        config: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              rows: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    tema: { type: Type.STRING },
+                    objetivoStr: { type: Type.STRING },
+                    pontosPossiveisStr: { type: Type.STRING },
+                    resultadoStr: { type: Type.STRING },
+                    classificacao: { type: Type.STRING },
+                  },
+                  required: ["tema", "objetivoStr", "pontosPossiveisStr"],
+                },
+              },
+            },
+            required: ["rows"],
+          },
+        },
+      });
+
+      const textOutput = response.text;
+      if (!textOutput) {
+        throw new Error("No text output was returned by the Gemini API.");
+      }
+
+      const parsed = JSON.parse(textOutput.trim());
+      const rows = (Array.isArray(parsed.rows) ? parsed.rows : [])
+        .filter((r: any) => r?.tema && !/^total$/i.test(String(r.tema).trim()))
+        .map((r: any) => ({
+          tema: String(r.tema || "").trim(),
+          objetivo: parseOptionalNumber(r.objetivoStr),
+          pontosPossiveis: parseOptionalNumber(r.pontosPossiveisStr) ?? 0,
+          resultado: parseOptionalNumber(r.resultadoStr),
+          classificacao: String(r.classificacao || "").trim(),
+        }));
+
+      res.json({ rows });
+    } catch (error: any) {
+      console.error("[Objectives Image API] Error detailed:", error);
+      res.status(500).json({ error: error.message || "Failed to process objectives image" });
+    }
+  });
+
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true });
   });

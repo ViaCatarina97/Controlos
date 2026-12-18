@@ -5,6 +5,7 @@ import { getMonthlyOps, saveMonthlyOps } from '../services/firebaseService';
 import { parseOperationsReportFile } from '../utils/operationsReportParser';
 import { Printer, Calendar, Plus, Trash2, FileSpreadsheet, Lock, Unlock, Check, AlertTriangle, BarChart3, ChevronLeft, ChevronRight, Upload, Loader2, CheckCircle2, X } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { sortEmployeesByHierarchy } from '../utils/employeeSort';
 
 interface BillingSummaryProps {
   deliveries: DeliveryRecord[];
@@ -483,7 +484,10 @@ export const BillingSummary: React.FC<BillingSummaryProps> = ({ deliveries, cred
     return val.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
 
-  const gerentes = employees.filter(e => e.role === 'GERENTE');
+  const gerentes = useMemo(
+    () => sortEmployeesByHierarchy(employees).filter(e => e.role === 'GERENTE'),
+    [employees]
+  );
 
   const totalAirLiquide = useMemo(() => {
     return monthlyData.otherSuppliers

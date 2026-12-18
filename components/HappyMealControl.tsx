@@ -61,6 +61,7 @@ import {
   parseHappyMealCalendarText,
   parseHaviHappyMealCalendarPdf,
 } from '../utils/happyMealCalendarParser';
+import { sortEmployeesByHierarchy } from '../utils/employeeSort';
 
 interface HappyMealControlProps {
   restaurantId: string;
@@ -219,8 +220,10 @@ export const HappyMealControl: React.FC<HappyMealControlProps> = ({
 }) => {
   const activeManagers = useMemo(
     () =>
-      employees.filter(
-        e => e.isActive !== false && !e.isDraft && e.name?.trim() && e.role === 'GERENTE'
+      sortEmployeesByHierarchy(
+        employees.filter(
+          e => e.isActive !== false && !e.isDraft && e.name?.trim() && e.role === 'GERENTE'
+        )
       ),
     [employees]
   );

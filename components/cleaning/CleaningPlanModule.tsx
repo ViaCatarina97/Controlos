@@ -25,6 +25,7 @@ import { JustificationModal } from './JustificationModal';
 import { ValidateWeekModal } from './ValidateWeekModal';
 import { CleaningManagementModal } from './CleaningManagementModal';
 import { EvidenceCameraModal } from './EvidenceCameraModal';
+import { sortEmployeesByHierarchy } from '../../utils/employeeSort';
 import { 
   subscribeToCleaningPlans, saveCleaningPlan, getCleaningTemplate, 
   saveCleaningTemplate, subscribeToExtraordinaryCleanings,
@@ -527,8 +528,10 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
 
   // Eligible managers defined face ao cargo nas definições (GERENTE_RESTAURANTE and GERENTE)
   const eligibleManagers = useMemo(() => {
-    return employees.filter(
-      e => e.isActive && (e.role === 'GERENTE_RESTAURANTE' || e.role === 'GERENTE')
+    return sortEmployeesByHierarchy(
+      employees.filter(
+        e => e.isActive && (e.role === 'GERENTE_RESTAURANTE' || e.role === 'GERENTE')
+      )
     );
   }, [employees]);
 
@@ -788,7 +791,7 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
                   <option value="all">Todos os Gerentes</option>
                   {eligibleManagers.map(emp => (
                     <option key={emp.id} value={emp.name}>
-                      {emp.name} ({emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente Restaurante' : 'Gerente'})
+                      {emp.name} ({emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : 'Gerente'})
                     </option>
                   ))}
                   {assignedManagersInCurrentWeek
@@ -1006,7 +1009,9 @@ export const CleaningPlanModule: React.FC<CleaningPlanModuleProps> = ({
             ? currentWeekPlan.shiftManagers?.[evidenceModalData.day]?.[evidenceModalData.shift]
             : undefined
         }
-        eligibleManagers={eligibleManagers.length > 0 ? eligibleManagers : employees}
+        eligibleManagers={
+          eligibleManagers.length > 0 ? eligibleManagers : sortEmployeesByHierarchy(employees)
+        }
         readOnly={isValidated}
         onClose={() => setEvidenceModalData(null)}
         onSaveEvidence={handleSaveEvidence}

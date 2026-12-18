@@ -26,7 +26,10 @@
         "id": { "type": "string" },
         "name": { "type": "string" },
         "role": { "type": "string" },
-        "isActive": { "type": "boolean" }
+        "isActive": { "type": "boolean" },
+        "mecanografico": { "type": "string" },
+        "hierarchyOrder": { "type": "number" },
+        "isDraft": { "type": "boolean" }
       },
       "required": ["id", "name", "role", "isActive"]
     },

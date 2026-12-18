@@ -9,6 +9,7 @@ import {
   getCredits, saveCreditDoc, deleteCreditDoc 
 } from '../services/firebaseService';
 import { Truck, FileMinus, ClipboardList, Plus, Eye, Trash2, FileText, CheckCircle2, Clock } from 'lucide-react';
+import { sortEmployeesByHierarchy } from '../utils/employeeSort';
 
 interface BillingControlProps {
   restaurantId: string;
@@ -381,9 +382,11 @@ const NewDeliveryModal: React.FC<{ employees: Employee[], onClose: () => void, o
                 className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white font-bold text-gray-700"
             >
                 <option value="">Selecione o gerente...</option>
-                {employees.filter(e => e.role === 'GERENTE').map(e => (
+                {sortEmployeesByHierarchy(employees)
+                  .filter(e => e.role === 'GERENTE')
+                  .map(e => (
                     <option key={e.id} value={e.id}>{e.name}</option>
-                ))}
+                  ))}
             </select>
           </div>
 

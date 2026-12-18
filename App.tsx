@@ -17,6 +17,7 @@ import SafetyControl, { SAFETY_TABS } from './components/SafetyControl';
 import ObjectivesControl from './components/ObjectivesControl';
 import { ExternalLinksControl } from './components/ExternalLinksControl';
 import { HappyMealControl } from './components/HappyMealControl';
+import { isManagementRole, sortEmployeesByHierarchy } from './utils/employeeSort';
 import {
   AppSettings,
   Employee,
@@ -246,6 +247,10 @@ const App: React.FC = () => {
   }, [authReady, authUid, storesReloadToken]);
 
   const [currentEmployees, setCurrentEmployees] = useState<Employee[]>([]);
+  const sortedEmployees = useMemo(
+    () => sortEmployeesByHierarchy(currentEmployees),
+    [currentEmployees]
+  );
   const [currentStaffingTable, setCurrentStaffingTable] = useState<StaffingTableEntry[]>([]);
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
   const [savedSchedules, setSavedSchedules] = useState<DailySchedule[]>([]);
@@ -357,7 +362,9 @@ const App: React.FC = () => {
               isAllDay: false,
               description:
                 'Revisão de objetivos diários, organização de postos no posicionamento e tarefas de turno.',
-              managerName: finalEmp.find(e => e.role === 'GERENTE')?.name || 'Gerente de Turno',
+              managerName:
+                sortEmployeesByHierarchy(finalEmp).find(e => isManagementRole(e.role))?.name ||
+                'Gerente de Turno',
               reminderDuration: 'no_dia',
               isCompleted: false,
               createdAt: new Date().toISOString(),
@@ -996,7 +1003,7 @@ const App: React.FC = () => {
     if (isGlobalSettingsOpen) {
       return (
         <GlobalSettings
-          employees={currentEmployees}
+          employees={sortedEmployees}
           setEmployees={setCurrentEmployees}
           onBack={() => setIsGlobalSettingsOpen(false)}
         />
@@ -1018,7 +1025,7 @@ const App: React.FC = () => {
           onSettingsClick={() => setIsGlobalSettingsOpen(true)}
           todayEventsCount={todayEvents.length}
           onOpenTodayReminders={() => setShowTodayReminderPopup(true)}
-          employees={currentEmployees}
+          employees={sortedEmployees}
           schedules={savedSchedules}
           history={historyEntries}
         />
@@ -1386,7 +1393,7 @@ const App: React.FC = () => {
               <Settings
                 settings={activeRestaurant}
                 onSaveSettings={handleSaveRestaurantSettings}
-                employees={currentEmployees}
+                employees={sortedEmployees}
                 setEmployees={setCurrentEmployees}
                 onExportFullData={exportFullStoreData}
                 onImportFullData={importFullStoreData}
@@ -1400,7 +1407,7 @@ const App: React.FC = () => {
                   date={targetDate}
                   setDate={setTargetDate}
                   projectedSales={currentSchedule.projectedSales?.[selectedShift] || 0}
-                  employees={currentEmployees.filter(e => e.isActive)}
+                  employees={sortedEmployees.filter(e => e.isActive)}
                   staffingTable={currentStaffingTable}
                   schedule={currentSchedule}
                   setSchedule={handleUpdateSchedule}
@@ -1479,7 +1486,7 @@ const App: React.FC = () => {
                     setActiveTab('positioning');
                   }}
                   onDeleteSchedule={handleDeleteSchedule}
-                  employees={currentEmployees}
+                  employees={sortedEmployees}
                 />
               )}
             </>
@@ -1489,7 +1496,7 @@ const App: React.FC = () => {
             ['deliveries', 'credits', 'summary'].includes(activeTab) && (
               <BillingControl
                 restaurantId={activeRestaurant.restaurantId}
-                employees={currentEmployees}
+                employees={sortedEmployees}
                 activeSubTab={activeTab as any}
                 onTabChange={setActiveTab}
               />
@@ -1499,7 +1506,7 @@ const App: React.FC = () => {
             ['cofre', 'depositos', 'prosegur', 'faturas', 'finance_settings'].includes(activeTab) && (
               <FinanceControl
                 restaurantId={activeRestaurant.restaurantId}
-                employees={currentEmployees}
+                employees={sortedEmployees}
                 onSaveEmployees={setCurrentEmployees}
                 settings={activeRestaurant}
                 onSaveSettings={handleSaveRestaurantSettings}
@@ -1512,7 +1519,7 @@ const App: React.FC = () => {
             ['checklist', 'history', 'admin'].includes(activeTab) && (
               <ManagerTasks
                 restaurantId={activeRestaurant.restaurantId}
-                employees={currentEmployees}
+                employees={sortedEmployees}
                 settings={activeRestaurant}
                 activeSubTab={activeTab as any}
                 onTabChange={setActiveTab}
@@ -1522,7 +1529,7 @@ const App: React.FC = () => {
           {activeModule === 'agenda' && (
             <DigitalAgenda
               restaurantId={activeRestaurant.restaurantId}
-              employees={currentEmployees}
+              employees={sortedEmployees}
               settings={activeRestaurant}
               events={agendaEvents}
               onSaveEvent={handleSaveAgendaEvent}
@@ -1536,7 +1543,7 @@ const App: React.FC = () => {
           {activeModule === 'cleaning_plan' && (
             <CleaningPlanModule
               restaurantId={activeRestaurant.restaurantId}
-              employees={currentEmployees}
+              employees={sortedEmployees}
             />
           )}
 
@@ -1551,7 +1558,8 @@ const App: React.FC = () => {
           {activeModule === 'objectives' && (
             <ObjectivesControl
               restaurantId={activeRestaurant.restaurantId}
-              employees={currentEmployees}
+              restaurantName={activeRestaurant.restaurantName}
+              employees={sortedEmployees}
               activeSubTab={activeTab}
               onTabChange={setActiveTab}
             />
@@ -1565,7 +1573,7 @@ const App: React.FC = () => {
             <HappyMealControl
               restaurantId={activeRestaurant.restaurantId}
               restaurantName={activeRestaurant.restaurantName}
-              employees={currentEmployees}
+              employees={sortedEmployees}
               activeSubTab={activeTab}
               onTabChange={setActiveTab}
             />

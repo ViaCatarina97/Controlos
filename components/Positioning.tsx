@@ -22,6 +22,7 @@ import {
 } from '../utils/floorPlanLayout';
 import { PtDateNavigator } from './ui/PtDateNavigator';
 import { useToast } from './ui/ToastProvider';
+import { sortEmployeesByHierarchy } from '../utils/employeeSort';
 import {
   CheckCircle2,
   Eraser,
@@ -366,15 +367,20 @@ export const Positioning: React.FC<PositioningProps> = ({
   const displayedPositionedCount =
     manualPositionedCount !== undefined ? manualPositionedCount : positionedStaffCount;
 
+  const orderedEmployees = useMemo(
+    () => sortEmployeesByHierarchy(employees),
+    [employees]
+  );
+
   const managersList = useMemo(
     () =>
-      employees.filter(
+      orderedEmployees.filter(
         e =>
           e.role === 'GERENTE_RESTAURANTE' ||
           e.role === 'GERENTE' ||
           e.role === 'TREINADOR'
       ),
-    [employees]
+    [orderedEmployees]
   );
 
   const leaderId = schedule.shiftManagers?.[selectedShift]?.leader || '';
@@ -675,7 +681,7 @@ export const Positioning: React.FC<PositioningProps> = ({
               className="w-full bg-transparent text-xs sm:text-sm font-black uppercase tracking-tight text-slate-950 dark:text-white focus:outline-none cursor-pointer"
             >
               <option value="">— Selecionar —</option>
-              {(managersList.length > 0 ? managersList : employees).map(m => (
+              {(managersList.length > 0 ? managersList : orderedEmployees).map(m => (
                 <option key={m.id} value={m.id}>
                   {m.name.toUpperCase()}
                 </option>
@@ -695,7 +701,7 @@ export const Positioning: React.FC<PositioningProps> = ({
               className="w-full bg-transparent text-xs sm:text-sm font-black uppercase tracking-tight text-slate-950 dark:text-white focus:outline-none cursor-pointer"
             >
               <option value="">— Nenhum —</option>
-              {(managersList.length > 0 ? managersList : employees).map(m => (
+              {(managersList.length > 0 ? managersList : orderedEmployees).map(m => (
                 <option key={m.id} value={m.id}>
                   {m.name.toUpperCase()}
                 </option>

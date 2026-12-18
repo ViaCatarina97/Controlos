@@ -86,7 +86,7 @@ export const AVAILABLE_SHIFTS: { id: ShiftType; label: string }[] = [
 ];
 
 export const ROLE_LABELS: Record<RoleType, string> = {
-  GERENTE_RESTAURANTE: "Gerente de Restaurante",
+  GERENTE_RESTAURANTE: "Gerente de Loja",
   GERENTE: "Gerente",
   TREINADOR: "Treinador",
   RP: "RP",

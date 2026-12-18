@@ -468,7 +468,7 @@ export async function saveEmployees(restaurantId: string, employees: Employee[])
       const batch = writeBatch(db);
       for (const emp of toWrite) {
         const dRef = doc(db, 'restaurants', restaurantId, 'employees', emp.id);
-        batch.set(dRef, emp);
+        batch.set(dRef, sanitizeForFirestore(emp));
       }
       for (const idToDelete of toDelete) {
         const dRef = doc(db, 'restaurants', restaurantId, 'employees', idToDelete);

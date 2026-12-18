@@ -352,7 +352,7 @@ export const EvidenceCameraModal: React.FC<EvidenceCameraModalProps> = ({
                   <option value="">-- Selecione o Gerente --</option>
                   {effectiveManagers.map(emp => (
                     <option key={emp.id} value={emp.name}>
-                      {emp.name} ({emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Restaurante' : 'Gerente'})
+                      {emp.name} ({emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : 'Gerente'})
                     </option>
                   ))}
                   {selectedManager && !effectiveManagers.some(e => e.name === selectedManager) && (

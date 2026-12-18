@@ -8,6 +8,7 @@ import {
   AreaResponsibleConfig, CleaningPlanWeek, CleaningTaskItem, Employee, CleaningTemplateConfig 
 } from '../../types';
 import { DEFAULT_AREA_CONFIGS, DEFAULT_CLEANING_AREAS } from './cleaningDefaults';
+import { sortEmployeesByHierarchy } from '../../utils/employeeSort';
 
 interface ManagerGroupData {
   areas: string[];
@@ -45,12 +46,16 @@ export const AreaResponsiblesFlowchart: React.FC<AreaResponsiblesFlowchartProps>
   const [selectedManagerFilter, setSelectedManagerFilter] = useState<string>('all');
   const [isSaving, setIsSaving] = useState(false);
 
-  // Eligible managers (Gerente de Restaurante, Gerente, etc.)
+  // Eligible managers (Gerente de Loja, Gerente, etc.)
   const eligibleManagers = useMemo(() => {
-    const managers = employees.filter(
-      e => e.isActive && (e.role === 'GERENTE_RESTAURANTE' || e.role === 'GERENTE')
+    const managers = sortEmployeesByHierarchy(
+      employees.filter(
+        e => e.isActive && (e.role === 'GERENTE_RESTAURANTE' || e.role === 'GERENTE')
+      )
     );
-    return managers.length > 0 ? managers : employees.filter(e => e.isActive);
+    return managers.length > 0
+      ? managers
+      : sortEmployeesByHierarchy(employees.filter(e => e.isActive));
   }, [employees]);
 
   // Merge stored responsibles from currentWeek -> template -> defaults
@@ -194,7 +199,7 @@ export const AreaResponsiblesFlowchart: React.FC<AreaResponsiblesFlowchartProps>
       updated[editingArea] = {
         area: editingArea,
         managerName: singleForm.managerName,
-        managerRole: managerObj ? (managerObj.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Restaurante' : managerObj.role === 'GERENTE' ? 'Gerente' : managerObj.role) : undefined,
+        managerRole: managerObj ? (managerObj.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : managerObj.role === 'GERENTE' ? 'Gerente' : managerObj.role) : undefined,
         notes: singleForm.notes,
         priority: singleForm.priority,
         subAreas: singleForm.subAreasInput.split(',').map(s => s.trim()).filter(Boolean),
@@ -231,7 +236,7 @@ export const AreaResponsiblesFlowchart: React.FC<AreaResponsiblesFlowchartProps>
     try {
       const updated = { ...effectiveResponsibles };
       const managerObj = employees.find(e => e.name === bulkManager);
-      const role = managerObj ? (managerObj.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Restaurante' : managerObj.role === 'GERENTE' ? 'Gerente' : managerObj.role) : undefined;
+      const role = managerObj ? (managerObj.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : managerObj.role === 'GERENTE' ? 'Gerente' : managerObj.role) : undefined;
 
       areas.forEach(area => {
         if (bulkSelectedAreas.includes(area)) {
@@ -433,7 +438,7 @@ export const AreaResponsiblesFlowchart: React.FC<AreaResponsiblesFlowchartProps>
               {(Object.entries(managerGroups.groups) as [string, ManagerGroupData][]).map(([managerName, group]) => {
                 const managerObj = employees.find(e => e.name === managerName);
                 const role = managerObj 
-                  ? (managerObj.role === 'GERENTE_RESTAURANTE' ? 'Gerente Restaurante' : managerObj.role === 'GERENTE' ? 'Gerente' : managerObj.role)
+                  ? (managerObj.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : managerObj.role === 'GERENTE' ? 'Gerente' : managerObj.role)
                   : 'Gerente';
 
                 return (
@@ -771,7 +776,7 @@ export const AreaResponsiblesFlowchart: React.FC<AreaResponsiblesFlowchartProps>
             {(Object.entries(managerGroups.groups) as [string, ManagerGroupData][]).map(([managerName, group]) => {
               const managerObj = employees.find(e => e.name === managerName);
               const role = managerObj 
-                ? (managerObj.role === 'GERENTE_RESTAURANTE' ? 'Gerente Restaurante' : managerObj.role === 'GERENTE' ? 'Gerente' : managerObj.role)
+                ? (managerObj.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : managerObj.role === 'GERENTE' ? 'Gerente' : managerObj.role)
                 : 'Gerente';
 
               return (
@@ -887,7 +892,7 @@ export const AreaResponsiblesFlowchart: React.FC<AreaResponsiblesFlowchartProps>
                   <option value="">-- Selecionar Gerente --</option>
                   {eligibleManagers.map(emp => (
                     <option key={emp.id} value={emp.name}>
-                      {emp.name} ({emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Restaurante' : emp.role === 'GERENTE' ? 'Gerente' : emp.role})
+                      {emp.name} ({emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : emp.role === 'GERENTE' ? 'Gerente' : emp.role})
                     </option>
                   ))}
                 </select>
@@ -1013,7 +1018,7 @@ export const AreaResponsiblesFlowchart: React.FC<AreaResponsiblesFlowchartProps>
                 >
                   {eligibleManagers.map(emp => (
                     <option key={emp.id} value={emp.name}>
-                      {emp.name} ({emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente Restaurante' : emp.role === 'GERENTE' ? 'Gerente' : emp.role})
+                      {emp.name} ({emp.role === 'GERENTE_RESTAURANTE' ? 'Gerente de Loja' : emp.role === 'GERENTE' ? 'Gerente' : emp.role})
                     </option>
                   ))}
                 </select>

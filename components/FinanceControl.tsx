@@ -18,6 +18,7 @@ import {
   Sliders, ArrowUpRight, DollarSign, Wallet, ShieldCheck, Printer, CheckCircle,
   Lock, CheckCheck, Eye, Search, ChevronDown, ChevronUp
 } from 'lucide-react';
+import { sortEmployeesByHierarchy } from '../utils/employeeSort';
 
 interface FinanceControlProps {
   restaurantId: string;
@@ -240,6 +241,12 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
   useEffect(() => {
     setLocalEmployees(employees);
   }, [employees]);
+
+  const orderedEmployees = useMemo(() => sortEmployeesByHierarchy(employees), [employees]);
+  const orderedManagers = useMemo(
+    () => orderedEmployees.filter(e => e.role?.toUpperCase() === 'GERENTE'),
+    [orderedEmployees]
+  );
   
   // Active/Detail editors
   const [editingCofre, setEditingCofre] = useState<CofreCount | null>(null);
@@ -1334,7 +1341,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
     }
 
     const defaultRows = createDefaultDepositRows();
-    const defaultManagerId = employees.find(e => e.isActive && e.role?.toUpperCase() === 'GERENTE')?.id || employees[0]?.id || '';
+    const defaultManagerId = orderedEmployees.find(e => e.isActive && e.role?.toUpperCase() === 'GERENTE')?.id || orderedEmployees[0]?.id || '';
 
     const newDep: DepositRecord = {
       id: `dep_${date}_${turn}_${Date.now()}`,
@@ -2074,7 +2081,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                       className="w-full pl-10 pr-3 py-1.5 bg-white border border-gray-200 rounded-xl font-bold text-xs text-slate-800 outline-none focus:ring-1 focus:ring-blue-500 print:border-0 print:pl-0 appearance-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                     >
                       <option value="">(--) Selecione o Gerente</option>
-                      {employees.filter(e => e.role?.toUpperCase() === 'GERENTE').map(e => (
+                      {orderedManagers.map(e => (
                         <option key={e.id} value={e.id}>{e.name}</option>
                       ))}
                     </select>
@@ -2091,7 +2098,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                       className="w-full pl-10 pr-3 py-1.5 bg-white border border-gray-200 rounded-xl font-bold text-xs text-slate-800 outline-none focus:ring-1 focus:ring-blue-500 print:border-0 print:pl-0 appearance-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                     >
                       <option value="">(--) Selecione o Gerente de Fecho</option>
-                      {employees.filter(e => e.role?.toUpperCase() === 'GERENTE').map(e => (
+                      {orderedManagers.map(e => (
                         <option key={e.id} value={e.id}>{e.name}</option>
                       ))}
                     </select>
@@ -2110,7 +2117,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                     className="w-full pl-10 pr-3 py-2 bg-white border border-gray-200 rounded-xl font-bold text-xs text-gray-800 outline-none focus:ring-1 focus:ring-blue-500 print:border-0 print:pl-0 appearance-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                   >
                     <option value="">(--) Selecione o Gerente</option>
-                    {employees.filter(e => e.role?.toUpperCase() === 'GERENTE').map(e => (
+                    {orderedManagers.map(e => (
                       <option key={e.id} value={e.id}>{e.name}</option>
                     ))}
                   </select>
@@ -2509,7 +2516,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                 onChange={(e) => setEditingDeposit({ ...editingDeposit, managerId: e.target.value })}
                 className="w-full px-4 py-2 border rounded-xl font-bold text-xs bg-white text-slate-700"
               >
-                {employees.filter(e => e.role?.toUpperCase() === 'GERENTE').map(e => (
+                {orderedManagers.map(e => (
                   <option key={e.id} value={e.id}>{e.name}</option>
                 ))}
               </select>
@@ -3468,13 +3475,13 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const managerList = employees.filter(e => e.isActive && e.role === 'GERENTE');
+                    const managerList = orderedEmployees.filter(e => e.isActive && e.role === 'GERENTE');
                     setNewCaixaSurpresa({
                       date: new Date().toISOString().substring(0, 10),
                       turn: 'Abertura',
                       expectedValue: 0,
                       actualValue: 0,
-                      employeeName: employees[0]?.name || '',
+                      employeeName: orderedEmployees[0]?.name || '',
                       managerName: managerList[0]?.name || ''
                     });
                     setShowAddCaixaSurpresa(true);
@@ -3574,7 +3581,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                         className="px-3 py-2 border rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-amber-500 text-xs font-bold text-slate-800"
                       >
                         <option value="">-- Selecione Colaborador --</option>
-                        {employees.map(emp => (
+                        {orderedEmployees.map(emp => (
                           <option key={emp.id} value={emp.name}>{emp.name}</option>
                         ))}
                       </select>
@@ -3589,7 +3596,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                         className="px-3 py-2 border rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-amber-500 text-xs font-bold text-slate-800"
                       >
                         <option value="">-- Selecione Gerente --</option>
-                        {employees.filter(e => e.isActive && e.role === 'GERENTE').map(emp => (
+                        {orderedEmployees.filter(e => e.isActive && e.role === 'GERENTE').map(emp => (
                           <option key={emp.id} value={emp.name}>{emp.name}</option>
                         ))}
                       </select>
@@ -3794,8 +3801,8 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                 const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
                 const dayNumbers = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
-                // Sort employees alphabetically by name
-                const sortedEmployees = [...employees].sort((a, b) => a.name.localeCompare(b.name));
+                // Sort employees by management hierarchy and numeric mecanografico
+                const sortedEmployees = orderedEmployees;
 
                 // Pre-index the differences for fast lookup
                 const diffMap = new Map<string, number>();
@@ -5438,7 +5445,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
-                          {[...localEmployees].sort((a, b) => a.name.localeCompare(b.name)).map((emp) => (
+                          {sortEmployeesByHierarchy(localEmployees).map((emp) => (
                             <tr key={emp.id} className="hover:bg-slate-50/40">
                               <td className="px-4 py-2.5 text-slate-800 font-extrabold">{emp.name}</td>
                               <td className="px-4 py-2.5">
@@ -5491,21 +5498,21 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
 
       {/* Autocomplete Datalists for Employee Prepopulation */}
       <datalist id="employees-mecanograficos">
-        {employees.filter(emp => emp.mecanografico).map(emp => (
+        {orderedEmployees.filter(emp => emp.mecanografico).map(emp => (
           <option key={emp.id} value={emp.mecanografico}>
             {emp.name} ({emp.role})
           </option>
         ))}
       </datalist>
       <datalist id="employees-names">
-        {employees.map(emp => (
+        {orderedEmployees.map(emp => (
           <option key={emp.id} value={emp.name}>
             {emp.mecanografico ? `Nº ${emp.mecanografico} - ${emp.role}` : emp.role}
           </option>
         ))}
       </datalist>
       <datalist id="managers-names">
-        {employees.filter(emp => emp.role?.toUpperCase() === 'GERENTE').map(emp => (
+        {orderedManagers.map(emp => (
           <option key={emp.id} value={emp.name}>
             {emp.mecanografico ? `Nº ${emp.mecanografico} - GERENTE` : 'GERENTE'}
           </option>
@@ -5692,7 +5699,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                     className="w-full px-4 py-2.5 border rounded-xl font-bold text-xs bg-slate-50 text-slate-800 outline-none focus:ring-1 focus:ring-red-500 hover:bg-slate-100 transition-all focus:bg-white"
                   >
                     <option value="">-- Selecione o Gerente --</option>
-                    {employees.filter(e => e.role?.toUpperCase() === 'GERENTE').map(e => (
+                    {orderedManagers.map(e => (
                       <option key={e.id} value={e.name}>{e.name}</option>
                     ))}
                   </select>
@@ -5776,7 +5783,7 @@ export const FinanceControl: React.FC<FinanceControlProps> = ({
                     className="w-full px-4 py-2.5 border rounded-xl font-bold text-xs bg-slate-50 text-slate-800 outline-none focus:ring-1 focus:ring-red-500 hover:bg-slate-100 transition-all focus:bg-white"
                   >
                     <option value="">-- Selecione o Gerente --</option>
-                    {employees.filter(e => e.role?.toUpperCase() === 'GERENTE').map(e => (
+                    {orderedManagers.map(e => (
                       <option key={e.id} value={e.name}>{e.name}</option>
                     ))}
                   </select>

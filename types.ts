@@ -7,6 +7,8 @@ export interface Employee {
   role: RoleType;
   isActive: boolean;
   mecanografico?: string;
+  /** Ordem hierárquica manual dos elementos da Equipa de Gestão (1, 2, 3...). */
+  hierarchyOrder?: number;
   /** Registo provisório mantido no topo até o nome ser definido. */
   isDraft?: boolean;
 }
@@ -614,7 +616,11 @@ export interface ObjectiveCheckpoint {
   result: number | '';
   /** Objetivo próprio deste checkpoint, quando o tema tem objetivo por semana (custo comida e papel). */
   target?: number;
+  /** Valor Teórico (usado especificamente para Food e Paper, comparado contra Real/result). */
+  theoretical?: number | '';
   status?: ObjectiveResultStatus | '';
+  /** Indica que a classificação foi escolhida manualmente (ex.: Qualitativo, Extras ou ajuste manual). */
+  manualStatusOverride?: boolean;
   points?: number;
   updatedAt?: string;
 }
@@ -672,7 +678,11 @@ export interface ObjectiveCriterion {
   metric: string;
   direction: 'lower' | 'higher';
   superadoDelta: number;
+  /** Desvio adicional permitido para Atingido (ex.: Food +0.04, Paper +0.03 face ao Teórico). */
+  atingidoOffset?: number;
   nearDelta: number;
+  /** Modo de comparação: 'target' (objetivo mensal), 'theoretical' (Real vs Teórico) ou 'manual' (Qualitativo/Extras). */
+  comparisonMode?: 'target' | 'theoretical' | 'manual';
 }
 
 export interface ObjectiveCriteriaSettings {

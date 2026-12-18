@@ -9,6 +9,7 @@ import {
   getManagerTasks, saveManagerTasks, 
   getManagerChecklists, saveManagerChecklists 
 } from '../services/firebaseService';
+import { sortEmployeesByHierarchy } from '../utils/employeeSort';
 
 interface ManagerTasksProps {
   restaurantId: string;
@@ -64,7 +65,9 @@ export const ManagerTasks: React.FC<ManagerTasksProps> = ({
   // --- DERIVED DATA ---
   // Considera apenas colaboradores com cargo 'GERENTE' definido nas definições
   const managers = useMemo(() => {
-    return employees.filter(e => e.role === 'GERENTE' && e.isActive);
+    return sortEmployeesByHierarchy(
+      employees.filter(e => e.role === 'GERENTE' && e.isActive)
+    );
   }, [employees]);
 
   const departments = ['Pessoas', 'Qualidade', 'Manutenção', 'Serviço', 'Financeiro', 'Diversos'];
@@ -944,7 +947,7 @@ export const ManagerTasks: React.FC<ManagerTasksProps> = ({
 
               {/* Physical Guideline printed subtitle footer */}
               <div className="pt-2 text-[8px] text-gray-400 italic text-center leading-normal border-t border-dashed border-gray-200">
-                Devem preencher numa base semanal e/ou aquando da realização da(s) tarefa(s). Classificar o cumprimento com base nos seguintes fatores: tempo gasto, dificuldade, acompanhamento e resultado. Caso alguma tarefa for realizada uma única vez, devem validar na coluna do mês. No final de cada mês enviam o pdf por mail para o Gerente de Restaurante.
+                Devem preencher numa base semanal e/ou aquando da realização da(s) tarefa(s). Classificar o cumprimento com base nos seguintes fatores: tempo gasto, dificuldade, acompanhamento e resultado. Caso alguma tarefa for realizada uma única vez, devem validar na coluna do mês. No final de cada mês enviam o pdf por mail para o Gerente de Loja.
               </div>
             </div>
 

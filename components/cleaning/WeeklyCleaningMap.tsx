@@ -8,6 +8,7 @@ import {
   Employee, CleaningTaskStatus 
 } from '../../types';
 import { CLEANING_DAYS, CLEANING_SHIFTS, getDatesForWeek } from './cleaningDefaults';
+import { sortEmployeesByHierarchy } from '../../utils/employeeSort';
 
 interface WeeklyCleaningMapProps {
   currentWeek: CleaningPlanWeek;
@@ -44,8 +45,10 @@ export const WeeklyCleaningMap: React.FC<WeeklyCleaningMapProps> = ({
   const [selectedDayTab, setSelectedDayTab] = useState<CleaningDayOfWeek | 'all'>('all');
 
   // Filter managers list face ao cargo (GERENTE_RESTAURANTE and GERENTE)
-  const managerEmployees = employees.filter(
-    e => e.isActive && (e.role === 'GERENTE_RESTAURANTE' || e.role === 'GERENTE')
+  const managerEmployees = sortEmployeesByHierarchy(
+    employees.filter(
+      e => e.isActive && (e.role === 'GERENTE_RESTAURANTE' || e.role === 'GERENTE')
+    )
   );
 
   // Days to display based on tab filter & global filterDay

@@ -771,6 +771,7 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                 desc: 'Inventário de coleções de brinquedos e livros, transferências Arrecadação ↔ Loja, contagens físicas e histórico de movimentos.',
                 icon: Gift,
                 accent: 'bg-yellow-50 text-amber-800',
+                imageSrc: '/assets/aistudio/image_fa1ba163.png',
                 meta: (() => {
                   const active = happyMealCols.filter(c => c.status === 'ativa');
                   const totalUnits = happyMealCols.reduce(
@@ -810,6 +811,7 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                 accent: 'bg-orange-50 text-orange-700',
                 meta: 'controlodlv.netlify.app',
                 externalHref: 'https://controlodlv.netlify.app/',
+                imageSrc: '/assets/aistudio/image_485f499a.png',
               },
               havi_connect: {
                 key: 'havi_connect',
@@ -1025,7 +1027,7 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                                   <div>
                                     <div className="flex items-center justify-between gap-3 mb-4">
                                       {card.imageSrc ? (
-                                        <div className="h-12 rounded-xl bg-white border border-slate-200/80 px-2.5 py-1.5 flex items-center justify-center overflow-hidden">
+                                        <div className="h-12 min-w-12 rounded-xl bg-white border border-slate-200/80 px-1.5 py-1 flex items-center justify-center overflow-hidden group-hover:border-[#FFC72C] transition-colors">
                                           <img
                                             src={card.imageSrc}
                                             alt={card.title}
@@ -1070,11 +1072,21 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                               >
                                 <div>
                                   <div className="flex items-center justify-between gap-3 mb-4">
-                                    <div
-                                      className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${card.accent} group-hover:bg-[#FFC72C] group-hover:text-[#0B331E]`}
-                                    >
-                                      <Icon size={24} />
-                                    </div>
+                                    {card.imageSrc ? (
+                                      <div className="w-12 h-12 rounded-xl bg-white border border-slate-200/80 p-1 flex items-center justify-center shrink-0 overflow-hidden group-hover:border-[#FFC72C] transition-colors">
+                                        <img
+                                          src={card.imageSrc}
+                                          alt={card.title}
+                                          className="w-full h-full object-contain"
+                                        />
+                                      </div>
+                                    ) : (
+                                      <div
+                                        className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${card.accent} group-hover:bg-[#FFC72C] group-hover:text-[#0B331E]`}
+                                      >
+                                        <Icon size={24} />
+                                      </div>
+                                    )}
                                     <span className="p-2 rounded-full text-[#134E2E]/30 group-hover:text-[#0B331E] group-hover:bg-[#FFC72C]/30 transition-colors">
                                       <ArrowUpRight size={18} />
                                     </span>
