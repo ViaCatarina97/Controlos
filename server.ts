@@ -557,19 +557,41 @@ async function startServer() {
     }
   });
 
+  app.get("/api/health", (_req, res) => {
+    res.json({ ok: true });
+  });
+
   const httpServer = http.createServer(app);
 
   // Serve static UI assets or bind Vite dev middleware
   if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
-      server: { middlewareMode: true, allowedHosts: true, hmr: { server: httpServer } },
+    const hmrConfig = process.env.DISABLE_HMR === "true" ? false : { server: httpServer };
+    let viteMiddleware: express.RequestHandler | null = null;
+    const viteReadyPromise = createViteServer({
+      server: { middlewareMode: true, allowedHosts: true, hmr: hmrConfig },
       appType: "spa",
+    })
+      .then((vite) => {
+        viteMiddleware = vite.middlewares;
+      })
+      .catch((err) => {
+        console.error("Failed to initialize Vite dev server:", err);
+        process.exit(1);
+      });
+
+    app.use(async (req, res, next) => {
+      if (!viteMiddleware) {
+        await viteReadyPromise;
+      }
+      if (viteMiddleware) {
+        return viteMiddleware(req, res, next);
+      }
+      next();
     });
-    app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
-    app.get('*all', (req, res) => {
+    app.get('*all', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
@@ -579,4 +601,7 @@ async function startServer() {
   });
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error("Failed to start server:", err);
+  process.exit(1);
+});

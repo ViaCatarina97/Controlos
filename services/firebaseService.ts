@@ -2,7 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { 
   getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection, 
-  query, where, getDocFromServer, writeBatch, onSnapshot, updateDoc, deleteField 
+  query, where, orderBy, limit, getDocFromServer, writeBatch, onSnapshot, updateDoc, deleteField 
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 import { 
@@ -11,7 +11,7 @@ import {
   CofreCount, DepositRecord, CaixaSurpresaRecord, ProsegurDepositRecord, ProsegurWeeklyDeposit, ProsegurCoinMovement,
   ManagerTask, ManagerTaskChecklist, AgendaEvent, CleaningPlanWeek, CleaningTemplateConfig,
   ExtraordinaryCleaningTask, ObjectiveMonth, ObjectiveCriteriaSettings, ObjectiveThemesSettings,
-  PortalLinksConfig
+  PortalLinksConfig, HappyMealCollection, HappyMealMovement, HappyMealAudit, HappyMealCalendarEntry
 } from '../types';
 import { MOCK_EMPLOYEES, DEFAULT_STAFFING_TABLE, MOCK_HISTORY } from '../constants';
 
@@ -2127,6 +2127,420 @@ export async function savePortalLinksConfig(restaurantId: string, config: Portal
     () => {
       localStorage.setItem(`app_portal_links_${restaurantId}`, JSON.stringify(cleanConfig));
     },
+    OperationType.WRITE,
+    path
+  );
+}
+
+// --- CONTROLO HAPPY MEAL ---
+const hmCollectionsKey = (restaurantId: string) => `app_hm_collections_${restaurantId}`;
+const hmMovementsKey = (restaurantId: string) => `app_hm_movements_${restaurantId}`;
+const hmAuditsKey = (restaurantId: string) => `app_hm_audits_${restaurantId}`;
+
+export async function getHappyMealCollections(restaurantId: string): Promise<HappyMealCollection[]> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_collections`;
+  return runFirestoreOp<HappyMealCollection[]>(
+    async () => {
+      const snap = await getDocs(collection(db, 'restaurants', restaurantId, 'happy_meal_collections'));
+      const list = snap.docs
+        .map(d => d.data() as HappyMealCollection)
+        .sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
+      localStorage.setItem(hmCollectionsKey(restaurantId), JSON.stringify(list));
+      return list;
+    },
+    () => {
+      const saved = localStorage.getItem(hmCollectionsKey(restaurantId));
+      return saved ? (JSON.parse(saved) as HappyMealCollection[]) : [];
+    },
+    OperationType.LIST,
+    path
+  );
+}
+
+export async function saveHappyMealCollection(
+  restaurantId: string,
+  col: HappyMealCollection
+): Promise<void> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_collections/${col.id}`;
+  const clean = sanitizeForFirestore(col);
+  const updateLocal = () => {
+    const saved = localStorage.getItem(hmCollectionsKey(restaurantId));
+    const list: HappyMealCollection[] = saved ? JSON.parse(saved) : [];
+    const next = [...list.filter(c => c.id !== clean.id), clean].sort((a, b) =>
+      (b.startDate || '').localeCompare(a.startDate || '')
+    );
+    localStorage.setItem(hmCollectionsKey(restaurantId), JSON.stringify(next));
+  };
+  return runFirestoreWrite(
+    async () => {
+      await setDoc(doc(db, 'restaurants', restaurantId, 'happy_meal_collections', clean.id), clean);
+      updateLocal();
+    },
+    updateLocal,
+    OperationType.WRITE,
+    path
+  );
+}
+
+export async function deleteHappyMealCollection(
+  restaurantId: string,
+  collectionId: string
+): Promise<void> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_collections/${collectionId}`;
+  const updateLocal = () => {
+    const saved = localStorage.getItem(hmCollectionsKey(restaurantId));
+    const list: HappyMealCollection[] = saved ? JSON.parse(saved) : [];
+    localStorage.setItem(hmCollectionsKey(restaurantId), JSON.stringify(list.filter(c => c.id !== collectionId)));
+  };
+  return runFirestoreWrite(
+    async () => {
+      await deleteDoc(doc(db, 'restaurants', restaurantId, 'happy_meal_collections', collectionId));
+      updateLocal();
+    },
+    updateLocal,
+    OperationType.DELETE,
+    path
+  );
+}
+
+export async function getHappyMealMovements(restaurantId: string): Promise<HappyMealMovement[]> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_movements`;
+  return runFirestoreOp<HappyMealMovement[]>(
+    async () => {
+      const q = query(
+        collection(db, 'restaurants', restaurantId, 'happy_meal_movements'),
+        orderBy('date', 'desc'),
+        limit(300)
+      );
+      const snap = await getDocs(q);
+      const list = snap.docs
+        .map(d => d.data() as HappyMealMovement)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      localStorage.setItem(hmMovementsKey(restaurantId), JSON.stringify(list));
+      return list;
+    },
+    () => {
+      const saved = localStorage.getItem(hmMovementsKey(restaurantId));
+      const list: HappyMealMovement[] = saved ? JSON.parse(saved) : [];
+      return list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    },
+    OperationType.LIST,
+    path
+  );
+}
+
+export async function saveHappyMealMovementBatch(
+  restaurantId: string,
+  updatedCollection: HappyMealCollection,
+  movements: HappyMealMovement[]
+): Promise<void> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_movements`;
+  const cleanCol = sanitizeForFirestore(updatedCollection);
+  const cleanMovements = movements.map(m => sanitizeForFirestore(m));
+
+  const updateLocal = () => {
+    const savedCols = localStorage.getItem(hmCollectionsKey(restaurantId));
+    const colList: HappyMealCollection[] = savedCols ? JSON.parse(savedCols) : [];
+    const nextCols = [...colList.filter(c => c.id !== cleanCol.id), cleanCol].sort((a, b) =>
+      (b.startDate || '').localeCompare(a.startDate || '')
+    );
+    localStorage.setItem(hmCollectionsKey(restaurantId), JSON.stringify(nextCols));
+
+    const savedMovs = localStorage.getItem(hmMovementsKey(restaurantId));
+    const movList: HappyMealMovement[] = savedMovs ? JSON.parse(savedMovs) : [];
+    const ids = new Set(cleanMovements.map(m => m.id));
+    const nextMovs = [...cleanMovements, ...movList.filter(m => !ids.has(m.id))]
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+      .slice(0, 300);
+    localStorage.setItem(hmMovementsKey(restaurantId), JSON.stringify(nextMovs));
+  };
+
+  return runFirestoreWrite(
+    async () => {
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'restaurants', restaurantId, 'happy_meal_collections', cleanCol.id), cleanCol);
+      cleanMovements.forEach(mov => {
+        batch.set(doc(db, 'restaurants', restaurantId, 'happy_meal_movements', mov.id), mov);
+      });
+      await batch.commit();
+      updateLocal();
+    },
+    updateLocal,
+    OperationType.WRITE,
+    path
+  );
+}
+
+export async function revertHappyMealLastMovement(
+  restaurantId: string,
+  movementId: string,
+  restoredCollection: HappyMealCollection | null
+): Promise<void> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_movements/${movementId}`;
+  const cleanCol = restoredCollection ? sanitizeForFirestore(restoredCollection) : null;
+
+  const updateLocal = () => {
+    if (cleanCol) {
+      const savedCols = localStorage.getItem(hmCollectionsKey(restaurantId));
+      const colList: HappyMealCollection[] = savedCols ? JSON.parse(savedCols) : [];
+      const nextCols = [...colList.filter(c => c.id !== cleanCol.id), cleanCol].sort((a, b) =>
+        (b.startDate || '').localeCompare(a.startDate || '')
+      );
+      localStorage.setItem(hmCollectionsKey(restaurantId), JSON.stringify(nextCols));
+    }
+    const savedMovs = localStorage.getItem(hmMovementsKey(restaurantId));
+    const movList: HappyMealMovement[] = savedMovs ? JSON.parse(savedMovs) : [];
+    localStorage.setItem(
+      hmMovementsKey(restaurantId),
+      JSON.stringify(movList.filter(m => m.id !== movementId))
+    );
+  };
+
+  return runFirestoreWrite(
+    async () => {
+      const batch = writeBatch(db);
+      if (cleanCol) {
+        batch.set(doc(db, 'restaurants', restaurantId, 'happy_meal_collections', cleanCol.id), cleanCol);
+      }
+      batch.delete(doc(db, 'restaurants', restaurantId, 'happy_meal_movements', movementId));
+      await batch.commit();
+      updateLocal();
+    },
+    updateLocal,
+    OperationType.DELETE,
+    path
+  );
+}
+
+export async function getHappyMealAudits(restaurantId: string): Promise<HappyMealAudit[]> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_audits`;
+  return runFirestoreOp<HappyMealAudit[]>(
+    async () => {
+      const q = query(
+        collection(db, 'restaurants', restaurantId, 'happy_meal_audits'),
+        orderBy('date', 'desc'),
+        limit(100)
+      );
+      const snap = await getDocs(q);
+      const list = snap.docs
+        .map(d => d.data() as HappyMealAudit)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      localStorage.setItem(hmAuditsKey(restaurantId), JSON.stringify(list));
+      return list;
+    },
+    () => {
+      const saved = localStorage.getItem(hmAuditsKey(restaurantId));
+      const list: HappyMealAudit[] = saved ? JSON.parse(saved) : [];
+      return list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    },
+    OperationType.LIST,
+    path
+  );
+}
+
+export async function saveHappyMealAuditAndReconcile(
+  restaurantId: string,
+  audit: HappyMealAudit,
+  updatedCollections: HappyMealCollection[],
+  adjustmentMovements: HappyMealMovement[]
+): Promise<void> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_audits/${audit.id}`;
+  const cleanAudit = sanitizeForFirestore(audit);
+  const cleanCols = updatedCollections.map(c => sanitizeForFirestore(c));
+  const cleanMovs = adjustmentMovements.map(m => sanitizeForFirestore(m));
+
+  const updateLocal = () => {
+    const savedAudits = localStorage.getItem(hmAuditsKey(restaurantId));
+    const auditList: HappyMealAudit[] = savedAudits ? JSON.parse(savedAudits) : [];
+    const nextAudits = [cleanAudit, ...auditList.filter(a => a.id !== cleanAudit.id)]
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+      .slice(0, 100);
+    localStorage.setItem(hmAuditsKey(restaurantId), JSON.stringify(nextAudits));
+
+    if (cleanCols.length > 0) {
+      const savedCols = localStorage.getItem(hmCollectionsKey(restaurantId));
+      const colList: HappyMealCollection[] = savedCols ? JSON.parse(savedCols) : [];
+      const updatedIds = new Set(cleanCols.map(c => c.id));
+      const nextCols = [...colList.filter(c => !updatedIds.has(c.id)), ...cleanCols].sort((a, b) =>
+        (b.startDate || '').localeCompare(a.startDate || '')
+      );
+      localStorage.setItem(hmCollectionsKey(restaurantId), JSON.stringify(nextCols));
+    }
+
+    if (cleanMovs.length > 0) {
+      const savedMovs = localStorage.getItem(hmMovementsKey(restaurantId));
+      const movList: HappyMealMovement[] = savedMovs ? JSON.parse(savedMovs) : [];
+      const ids = new Set(cleanMovs.map(m => m.id));
+      const nextMovs = [...cleanMovs, ...movList.filter(m => !ids.has(m.id))]
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+        .slice(0, 300);
+      localStorage.setItem(hmMovementsKey(restaurantId), JSON.stringify(nextMovs));
+    }
+  };
+
+  return runFirestoreWrite(
+    async () => {
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'restaurants', restaurantId, 'happy_meal_audits', cleanAudit.id), cleanAudit);
+      cleanCols.forEach(col => {
+        batch.set(doc(db, 'restaurants', restaurantId, 'happy_meal_collections', col.id), col);
+      });
+      cleanMovs.forEach(mov => {
+        batch.set(doc(db, 'restaurants', restaurantId, 'happy_meal_movements', mov.id), mov);
+      });
+      await batch.commit();
+      updateLocal();
+    },
+    updateLocal,
+    OperationType.WRITE,
+    path
+  );
+}
+
+const hmCalendarKey = (restaurantId: string) => `app_hm_calendar_${restaurantId}`;
+
+export async function getHappyMealCalendarEntries(
+  restaurantId: string
+): Promise<HappyMealCalendarEntry[]> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_calendar`;
+  return runFirestoreOp<HappyMealCalendarEntry[]>(
+    async () => {
+      const snap = await getDocs(collection(db, 'restaurants', restaurantId, 'happy_meal_calendar'));
+      const list = snap.docs
+        .map(d => d.data() as HappyMealCalendarEntry)
+        .sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
+      localStorage.setItem(hmCalendarKey(restaurantId), JSON.stringify(list));
+      return list;
+    },
+    () => {
+      const saved = localStorage.getItem(hmCalendarKey(restaurantId));
+      const list: HappyMealCalendarEntry[] = saved ? JSON.parse(saved) : [];
+      return list.sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
+    },
+    OperationType.LIST,
+    path
+  );
+}
+
+export async function saveHappyMealCalendarEntry(
+  restaurantId: string,
+  entry: HappyMealCalendarEntry
+): Promise<void> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_calendar/${entry.id}`;
+  const clean = sanitizeForFirestore(entry);
+  const updateLocal = () => {
+    const saved = localStorage.getItem(hmCalendarKey(restaurantId));
+    const list: HappyMealCalendarEntry[] = saved ? JSON.parse(saved) : [];
+    const next = [...list.filter(e => e.id !== clean.id), clean].sort((a, b) =>
+      (a.startDate || '').localeCompare(b.startDate || '')
+    );
+    localStorage.setItem(hmCalendarKey(restaurantId), JSON.stringify(next));
+  };
+  return runFirestoreWrite(
+    async () => {
+      await setDoc(doc(db, 'restaurants', restaurantId, 'happy_meal_calendar', clean.id), clean);
+      updateLocal();
+    },
+    updateLocal,
+    OperationType.WRITE,
+    path
+  );
+}
+
+export async function saveHappyMealCalendarEntriesBatch(
+  restaurantId: string,
+  entries: HappyMealCalendarEntry[]
+): Promise<void> {
+  if (entries.length === 0) return;
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_calendar`;
+  const cleanList = entries.map(e => sanitizeForFirestore(e));
+  const updateLocal = () => {
+    const saved = localStorage.getItem(hmCalendarKey(restaurantId));
+    const list: HappyMealCalendarEntry[] = saved ? JSON.parse(saved) : [];
+    const ids = new Set(cleanList.map(e => e.id));
+    const next = [...list.filter(e => !ids.has(e.id)), ...cleanList].sort((a, b) =>
+      (a.startDate || '').localeCompare(b.startDate || '')
+    );
+    localStorage.setItem(hmCalendarKey(restaurantId), JSON.stringify(next));
+  };
+  return runFirestoreWrite(
+    async () => {
+      const batch = writeBatch(db);
+      cleanList.forEach(item => {
+        batch.set(doc(db, 'restaurants', restaurantId, 'happy_meal_calendar', item.id), item);
+      });
+      await batch.commit();
+      updateLocal();
+    },
+    updateLocal,
+    OperationType.WRITE,
+    path
+  );
+}
+
+export async function deleteHappyMealCalendarEntry(
+  restaurantId: string,
+  entryId: string
+): Promise<void> {
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_calendar/${entryId}`;
+  const updateLocal = () => {
+    const saved = localStorage.getItem(hmCalendarKey(restaurantId));
+    const list: HappyMealCalendarEntry[] = saved ? JSON.parse(saved) : [];
+    localStorage.setItem(
+      hmCalendarKey(restaurantId),
+      JSON.stringify(list.filter(e => e.id !== entryId))
+    );
+  };
+  return runFirestoreWrite(
+    async () => {
+      await deleteDoc(doc(db, 'restaurants', restaurantId, 'happy_meal_calendar', entryId));
+      updateLocal();
+    },
+    updateLocal,
+    OperationType.DELETE,
+    path
+  );
+}
+
+export async function saveHappyMealCollectionsBatch(
+  restaurantId: string,
+  collectionsToUpsert: HappyMealCollection[]
+): Promise<void> {
+  if (collectionsToUpsert.length === 0) return;
+  await ensureAuthenticated();
+  const path = `restaurants/${restaurantId}/happy_meal_collections`;
+  const cleanCols = collectionsToUpsert.map(c => sanitizeForFirestore(c));
+  const updateLocal = () => {
+    const saved = localStorage.getItem(hmCollectionsKey(restaurantId));
+    const list: HappyMealCollection[] = saved ? JSON.parse(saved) : [];
+    const ids = new Set(cleanCols.map(c => c.id));
+    const next = [...list.filter(c => !ids.has(c.id)), ...cleanCols].sort((a, b) =>
+      (b.startDate || '').localeCompare(a.startDate || '')
+    );
+    localStorage.setItem(hmCollectionsKey(restaurantId), JSON.stringify(next));
+  };
+  return runFirestoreWrite(
+    async () => {
+      const batch = writeBatch(db);
+      cleanCols.forEach(col => {
+        batch.set(doc(db, 'restaurants', restaurantId, 'happy_meal_collections', col.id), col);
+      });
+      await batch.commit();
+      updateLocal();
+    },
+    updateLocal,
     OperationType.WRITE,
     path
   );

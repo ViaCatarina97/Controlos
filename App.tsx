@@ -16,6 +16,7 @@ import { CleaningPlanModule } from './components/cleaning/CleaningPlanModule';
 import SafetyControl, { SAFETY_TABS } from './components/SafetyControl';
 import ObjectivesControl from './components/ObjectivesControl';
 import { ExternalLinksControl } from './components/ExternalLinksControl';
+import { HappyMealControl } from './components/HappyMealControl';
 import {
   AppSettings,
   Employee,
@@ -94,6 +95,8 @@ import {
   Target,
   ShieldCheck,
   Globe,
+  Gift,
+  ArrowLeftRight,
 } from 'lucide-react';
 
 type ModuleType =
@@ -105,7 +108,8 @@ type ModuleType =
   | 'cleaning_plan'
   | 'safety'
   | 'objectives'
-  | 'external_links';
+  | 'external_links'
+  | 'happy_meal';
 
 const ADMIN_PASSWORD = 'Imperial96';
 
@@ -145,6 +149,10 @@ const MODULE_META: Record<ModuleType, { title: string; subtitle: string }> = {
   external_links: {
     title: 'Links McD e Externos',
     subtitle: "Portais organizados por temas para Grupo Imperial, McDonald's Portugal e acessos externos",
+  },
+  happy_meal: {
+    title: 'Controlo Happy Meal',
+    subtitle: 'Inventário de coleções, transferências Arrecadação ↔ Loja e reconciliação de stock',
   },
 };
 
@@ -611,6 +619,7 @@ const App: React.FC = () => {
     else if (module === 'objectives') setActiveTab('objectives_overview');
     else if (module === 'safety') setActiveTab('safety_overview');
     else if (module === 'external_links') setActiveTab('external_links');
+    else if (module === 'happy_meal') setActiveTab('hm_calendar');
   };
 
   const handleSaveAgendaEvent = async (event: AgendaEvent) => {
@@ -1077,6 +1086,14 @@ const App: React.FC = () => {
       ? [{ id: 'agenda_calendar', label: 'Calendário Operacional', short: 'Agenda', icon: CalendarDays }]
       : activeModule === 'external_links'
       ? [{ id: 'external_links', label: 'Portais & Links', short: 'Links', icon: Globe }]
+      : activeModule === 'happy_meal'
+      ? [
+          { id: 'hm_calendar', label: 'Calendário & Encomendas', short: 'Calendário', icon: CalendarDays },
+          { id: 'hm_overview', label: 'Stock & Coleções', short: 'Stock', icon: Gift },
+          { id: 'hm_movements', label: 'Movimentos Rápidos', short: 'Movimentos', icon: ArrowLeftRight },
+          { id: 'hm_inventory', label: 'Inventário & Auditoria', short: 'Inventário', icon: ClipboardCheck },
+          { id: 'hm_history', label: 'Histórico', short: 'Histórico', icon: History },
+        ]
       : [{ id: 'cleaning_plan', label: 'Plano & Desempenho', short: 'Limpeza', icon: Sparkles }];
 
   const renderProtectedTab = (content: React.ReactNode) => {
@@ -1542,6 +1559,16 @@ const App: React.FC = () => {
 
           {activeModule === 'external_links' && (
             <ExternalLinksControl restaurantId={activeRestaurant.restaurantId} />
+          )}
+
+          {activeModule === 'happy_meal' && (
+            <HappyMealControl
+              restaurantId={activeRestaurant.restaurantId}
+              restaurantName={activeRestaurant.restaurantName}
+              employees={currentEmployees}
+              activeSubTab={activeTab}
+              onTabChange={setActiveTab}
+            />
           )}
         </div>
       </main>

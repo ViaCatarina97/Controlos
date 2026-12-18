@@ -11,6 +11,7 @@ import {
   CreditNoteRecord,
   MonthlyOperationalData,
   ManagerTaskChecklist,
+  HappyMealCollection,
 } from '../types';
 import {
   getCofreCounts,
@@ -21,6 +22,7 @@ import {
   getMonthlyOps,
   getManagerChecklists,
   getPortalLinksConfig,
+  getHappyMealCollections,
 } from '../services/firebaseService';
 import {
   Users,
@@ -46,6 +48,7 @@ import {
   RotateCcw,
   Bike,
   Clock,
+  Gift,
 } from 'lucide-react';
 
 export type ModuleKey =
@@ -57,7 +60,8 @@ export type ModuleKey =
   | 'cleaning_plan'
   | 'safety'
   | 'objectives'
-  | 'external_links';
+  | 'external_links'
+  | 'happy_meal';
 
 export type DepartmentId = 'operacoes' | 'qualidade' | 'manutencao_it' | 'pessoas';
 
@@ -82,6 +86,7 @@ const DEFAULT_MODULE_ORDER: GridModuleKey[] = [
   'delivery_control',
   'schedule_changes',
   'cleaning_plan',
+  'happy_meal',
   'havi_connect',
   'safety',
   'manager_tasks',
@@ -95,6 +100,7 @@ const DEFAULT_MODULE_DEPARTMENTS: Record<GridModuleKey, DepartmentId> = {
   delivery_control: 'operacoes',
   schedule_changes: 'operacoes',
   cleaning_plan: 'qualidade',
+  happy_meal: 'qualidade',
   havi_connect: 'qualidade',
   safety: 'manutencao_it',
   manager_tasks: 'pessoas',
@@ -188,6 +194,7 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
   const [monthlyOps, setMonthlyOps] = useState<MonthlyOperationalData | null>(null);
   const [checklists, setChecklists] = useState<ManagerTaskChecklist[]>([]);
   const [portalStats, setPortalStats] = useState<{ links: number; areas: number } | null>(null);
+  const [happyMealCols, setHappyMealCols] = useState<HappyMealCollection[]>([]);
 
   const normalizeOrder = (raw?: string[]): GridModuleKey[] => {
     const valid = (raw || []).filter((k): k is GridModuleKey =>
@@ -345,7 +352,7 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
     const fetchSummary = async () => {
       setLoadingKpis(true);
       try {
-        const [cofre, deps, weekly, dels, creds, mOps, chks, portals] = await Promise.all([
+        const [cofre, deps, weekly, dels, creds, mOps, chks, portals, hmCols] = await Promise.all([
           getCofreCounts(restaurant.restaurantId).catch(() => []),
           getDeposits(restaurant.restaurantId).catch(() => []),
           getProsegurWeeklyDeposits(restaurant.restaurantId).catch(() => []),
@@ -354,6 +361,7 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
           getMonthlyOps(restaurant.restaurantId, currentMonthStr).catch(() => null),
           getManagerChecklists(restaurant.restaurantId).catch(() => []),
           getPortalLinksConfig(restaurant.restaurantId).catch(() => null),
+          getHappyMealCollections(restaurant.restaurantId).catch(() => []),
         ]);
         if (!active) return;
         setCofreCounts(cofre || []);
@@ -363,6 +371,7 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
         setCredits(creds || []);
         setMonthlyOps(mOps);
         setChecklists(chks || []);
+        setHappyMealCols(hmCols || []);
         if (portals) {
           setPortalStats({
             links: portals.links?.length || 0,
@@ -755,6 +764,27 @@ export const ModuleSelector: React.FC<ModuleSelectorProps> = ({
                 icon: Sparkles,
                 accent: 'bg-teal-50 text-teal-700',
                 meta: 'Controlo semanal por área e turno',
+              },
+              happy_meal: {
+                key: 'happy_meal',
+                title: 'Controlo Happy Meal',
+                desc: 'Inventário de coleções de brinquedos e livros, transferências Arrecadação ↔ Loja, contagens físicas e histórico de movimentos.',
+                icon: Gift,
+                accent: 'bg-yellow-50 text-amber-800',
+                meta: (() => {
+                  const active = happyMealCols.filter(c => c.status === 'ativa');
+                  const totalUnits = happyMealCols.reduce(
+                    (sum, c) => sum + (c.stockArrecadacao || 0) + (c.stockLoja || 0),
+                    0
+                  );
+                  if (active.length > 0) {
+                    return `${active[0].name} · ${totalUnits.toLocaleString('pt-PT')} un`;
+                  }
+                  if (happyMealCols.length > 0) {
+                    return `${happyMealCols.length} coleções · ${totalUnits.toLocaleString('pt-PT')} un`;
+                  }
+                  return 'Stock Arrecadação & Loja';
+                })(),
               },
               safety: {
                 key: 'safety',

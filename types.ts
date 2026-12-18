@@ -728,3 +728,86 @@ export interface PortalLinksConfig {
   updatedAt: string;
 }
 
+// --- CONTROLO HAPPY MEAL ---
+export type HappyMealCategory = 'brinquedo' | 'livro' | 'outro';
+export type HappyMealStatus = 'ativa' | 'proxima' | 'terminada';
+export type HappyMealMovementType =
+  | 'rececao'
+  | 'transferencia_loja'
+  | 'devolucao_arrecadacao'
+  | 'venda_saida'
+  | 'ajuste_inventario';
+
+export interface HappyMealCollection {
+  id: string;
+  name: string;
+  category: HappyMealCategory;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  status: HappyMealStatus;
+  unitsPerBox: number;
+  stockArrecadacao: number;
+  stockLoja: number;
+  notes?: string;
+  calendarEntryId?: string;
+  orderedQuantity?: number;
+  updatedAt: string;
+}
+
+export interface HappyMealCalendarEntry {
+  id: string;
+  year: number;
+  toyCollection: string;
+  bookCollection: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  weeks: number;
+  orderedToys: number;
+  orderedBooks: number;
+  notes?: string;
+  updatedAt?: string;
+}
+
+export interface HappyMealMovement {
+  id: string;
+  collectionId: string;
+  collectionName: string;
+  type: HappyMealMovementType;
+  quantity: number;
+  boxes?: number;
+  zone?: 'arrecadacao' | 'loja' | 'ambas';
+  employeeName: string;
+  date: string; // ISO timestamp
+  note?: string;
+  stockSnapshotAfter: {
+    arrecadacao: number;
+    loja: number;
+  };
+  previousStock?: {
+    arrecadacao: number;
+    loja: number;
+  };
+}
+
+export interface HappyMealAuditItem {
+  collectionId: string;
+  collectionName: string;
+  theoreticalArrecadacao: number;
+  countedArrecadacao: number;
+  theoreticalLoja: number;
+  countedLoja: number;
+  diffArrecadacao: number;
+  diffLoja: number;
+}
+
+export interface HappyMealAudit {
+  id: string;
+  date: string;
+  auditorName: string;
+  items: HappyMealAuditItem[];
+  totalVariance: number;
+  notes?: string;
+}
+
+
+

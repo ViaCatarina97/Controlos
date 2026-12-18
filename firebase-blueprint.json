@@ -377,6 +377,80 @@
         "updatedAt": { "type": "string" }
       },
       "required": ["id", "areas", "links"]
+    },
+    "HappyMealCollection": {
+      "title": "Happy Meal Collection",
+      "description": "Toy or book campaign collection with stock split across Arrecadação and Loja",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "status": { "type": "string" },
+        "unitsPerBox": { "type": "number" },
+        "stockArrecadacao": { "type": "number" },
+        "stockLoja": { "type": "number" },
+        "notes": { "type": "string" },
+        "calendarEntryId": { "type": "string" },
+        "orderedQuantity": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "category", "startDate", "endDate", "status", "unitsPerBox", "stockArrecadacao", "stockLoja", "updatedAt"]
+    },
+    "HappyMealCalendarEntry": {
+      "title": "Happy Meal Calendar Entry",
+      "description": "Annual HAVI Happy Meal calendar campaign entry with toy/book collections and store order quantities",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "year": { "type": "number" },
+        "toyCollection": { "type": "string" },
+        "bookCollection": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "weeks": { "type": "number" },
+        "orderedToys": { "type": "number" },
+        "orderedBooks": { "type": "number" },
+        "notes": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "year", "toyCollection", "bookCollection", "startDate", "endDate", "weeks", "orderedToys", "orderedBooks"]
+    },
+    "HappyMealMovement": {
+      "title": "Happy Meal Stock Movement",
+      "description": "Chronological record of receipts, Arrecadação-Loja transfers, returns, sales/exits and audit adjustments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "collectionId": { "type": "string" },
+        "collectionName": { "type": "string" },
+        "type": { "type": "string" },
+        "quantity": { "type": "number" },
+        "boxes": { "type": "number" },
+        "zone": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "date": { "type": "string" },
+        "note": { "type": "string" },
+        "stockSnapshotAfter": { "type": "object" },
+        "previousStock": { "type": "object" }
+      },
+      "required": ["id", "collectionId", "collectionName", "type", "quantity", "employeeName", "date", "stockSnapshotAfter"]
+    },
+    "HappyMealAudit": {
+      "title": "Happy Meal Inventory Audit",
+      "description": "Physical count reconciliation across Arrecadação and Loja",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "auditorName": { "type": "string" },
+        "items": { "type": "array" },
+        "totalVariance": { "type": "number" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "date", "auditorName", "items", "totalVariance"]
     }
   },
   "firestore": {
@@ -451,6 +525,22 @@
     "/restaurants/{restaurantId}/portal_links/{docId}": {
       "schema": "PortalLinksConfig",
       "description": "Sub-collection of categorized external and McDonald's portal links"
+    },
+    "/restaurants/{restaurantId}/happy_meal_collections/{collectionId}": {
+      "schema": "HappyMealCollection",
+      "description": "Sub-collection of Happy Meal collections and stocks in Arrecadação and Loja"
+    },
+    "/restaurants/{restaurantId}/happy_meal_movements/{movementId}": {
+      "schema": "HappyMealMovement",
+      "description": "Sub-collection of Happy Meal stock movements"
+    },
+    "/restaurants/{restaurantId}/happy_meal_audits/{auditId}": {
+      "schema": "HappyMealAudit",
+      "description": "Sub-collection of Happy Meal physical inventory count audits"
+    },
+    "/restaurants/{restaurantId}/happy_meal_calendar/{entryId}": {
+      "schema": "HappyMealCalendarEntry",
+      "description": "Sub-collection of annual HAVI Happy Meal calendar entries and store orders"
     }
   }
 }
